@@ -1,6 +1,7 @@
+@font-face{font-family:"RWKhmer";font-weight:100 500;font-display:swap;unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D;src:url(assets/fonts/font-01.ttf) format("truetype")}@font-face{font-family:"RWKhmer";font-weight:600 900;font-display:swap;unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D;src:url(assets/fonts/font-02.ttf) format("truetype")}:where(button,select,input,textarea){font-family:var(--sans)}
 
 :root{--bg:#f5f8fd;--card:#e8eefa;--ink:#0c1a35;--soft:#35435f;--line:#c9d5ec;--green:#17407a;--water:#3a7bd5;--sand:#e8c98a;--dark:#dfe9f8;
---serif:"Fraunces","Battambang",Georgia,serif;--sans:"Figtree","Battambang",system-ui,sans-serif;
+--serif:"RWKhmer","Fraunces","Battambang",Georgia,serif;--sans:"RWKhmer","Figtree","Battambang",system-ui,sans-serif;
 color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;height:100%}
@@ -215,7 +216,7 @@ nav{gap:1.1rem;white-space:nowrap}nav a{font-size:.9rem}
 header .wrap{gap:1rem}
 .cast .btn.ghost2{background:none;color:#fff;border:2px solid #9fb4d9}
 @media(max-width:1060px){nav{display:none}}
-.plbtn{font:600 .9rem var(--sans);border:2px solid #f5b83d;background:none;color:#f5b83d;border-radius:99px;padding:.5rem 1rem;cursor:pointer}.plbtn:hover{background:#f5b83d;color:#0f2547}.cast .btn{cursor:pointer;border:0}.cast .btn.ghost2{border:2px solid #9fb4d9}html[lang="km"] body,html[lang="km"] h1,html[lang="km"] h2,html[lang="km"] h3,html[lang="km"] h4,html[lang="km"] p,html[lang="km"] a,html[lang="km"] button,html[lang="km"] small,html[lang="km"] span,html[lang="km"] b,html[lang="km"] strong,html[lang="km"] em,html[lang="km"] div{font-family:"Battambang","Noto Sans Khmer","Khmer OS",sans-serif}
+.plbtn{font:600 .9rem var(--sans);border:2px solid #f5b83d;background:none;color:#f5b83d;border-radius:99px;padding:.5rem 1rem;cursor:pointer}.plbtn:hover{background:#f5b83d;color:#0f2547}.cast .btn{cursor:pointer;border:0}.cast .btn.ghost2{border:2px solid #9fb4d9}html[lang="km"] body,html[lang="km"] h1,html[lang="km"] h2,html[lang="km"] h3,html[lang="km"] h4,html[lang="km"] p,html[lang="km"] a,html[lang="km"] button,html[lang="km"] small,html[lang="km"] span,html[lang="km"] b,html[lang="km"] strong,html[lang="km"] em,html[lang="km"] div{font-family:"RWKhmer","Battambang","Noto Sans Khmer","Khmer OS",sans-serif}
 *,*::before,*::after{font-style:normal!important}
 em,i{font-style:normal!important}
 
@@ -416,3 +417,40 @@ html[lang="km"] .rvh{letter-spacing:0;text-transform:none;font-size:.92rem}
 .rvnote{margin:1rem 0 0;padding:.8rem 1rem;border-radius:14px;background:#fff3d6;color:#7a5200;font-size:.92rem;line-height:1.5}
 .rvfoot{font-size:.85rem;color:var(--soft);margin:.8rem .2rem 0}
 @media(prefers-reduced-motion:reduce){.rvbadge.live::before{animation:none}}
+
+.xcast .btn.xarr{min-width:3rem;padding-left:1rem;padding-right:1rem}
+.xcast .btn:disabled{opacity:.4;cursor:default}
+
+.pvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:1.2rem;align-items:start}
+#pvmap{width:100%;height:auto}#pvmap path{fill:#e8eefa;stroke:#17407a;stroke-width:1;cursor:pointer}
+#pvmap path.has{fill:#b7d2f5}#pvmap path:hover,#pvmap path:focus{fill:#e8c98a;outline:0}#pvmap path.on{fill:#f5b83d;stroke-width:2.5}
+#pvsel{width:100%;padding:.6rem;border-radius:12px;font:inherit}.pvs{font-size:.85rem;color:var(--soft)}
+.pvt{overflow-x:auto}.pvt table{width:100%;border-collapse:collapse;font-size:.85rem;margin:.5rem 0}
+.pvt td,.pvt th{padding:.35rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+
+.dbk-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.2rem,3vw,2.5rem);margin-top:2rem}
+.dbk-card{display:grid;grid-template-columns:140px 1fr;gap:1.5rem;align-items:center;background:var(--card);border-radius:28px;padding:1.5rem}
+.dbk-cover{border:0;padding:0;background:#fff;border-radius:3px 10px 10px 3px;box-shadow:-6px 0 0 #0f2547,0 14px 28px rgba(15,37,71,.28);cursor:pointer;aspect-ratio:894/1263;overflow:hidden;transition:transform .3s}
+.dbk-cover:hover{transform:translateY(-5px) rotate(-1.5deg)}
+.dbk-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.dbk-card small{color:var(--green);font-weight:600}
+.dbk-card h3{font:400 1.45rem/1.25 var(--serif);margin:.3rem 0 .5rem}
+.dbk-card p{margin:0 0 1rem;color:var(--soft);font-size:.97rem}
+dialog.dbk{border:0;padding:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#0f2547;color:#fff}
+dialog.dbk[open]{display:flex;flex-direction:column}
+dialog.dbk::backdrop{background:#000}
+.dbk-bar{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;padding-top:calc(.7rem + env(safe-area-inset-top,0px))}
+.dbk-t{margin-right:auto;font:600 1.05rem var(--serif)}
+.dbk-bar button,.dbk-nav button{font:600 .95rem var(--sans);min-width:44px;height:44px;padding:0 1rem;border-radius:99px;border:0;background:#1b3a6b;color:#fff;cursor:pointer}
+.dbk-bar button[aria-pressed=true]{background:#f5b83d;color:#0f2547}
+.dbk-nav button:disabled{opacity:.35;cursor:default}
+.dbk-stage{flex:1;min-height:0;display:flex;overflow:auto;padding:0 .8rem;touch-action:pan-y}
+.dbk-sp{display:flex;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.55);animation:dbkt .45s ease}
+@keyframes dbkt{from{opacity:.15;transform:translateX(var(--d,0))}to{opacity:1;transform:none}}
+.dbk-sp img{display:block;background:#fff;height:min(calc(100dvh - 150px),calc((50vw - 50px)*1.413));width:auto}
+.dbk-stage.one .dbk-sp img{height:min(calc(100dvh - 150px),calc((100vw - 32px)*1.413))}
+.dbk-stage.zoom .dbk-sp img{height:auto;width:894px;max-width:none}
+.dbk-nav{display:flex;align-items:center;justify-content:center;gap:1.2rem;padding:.7rem 1rem;padding-bottom:calc(.7rem + env(safe-area-inset-bottom,0px))}
+.dbk-n{min-width:6.5rem;text-align:center;font-weight:600}
+@media(max-width:820px){.dbk-grid{grid-template-columns:1fr}.dbk-card{grid-template-columns:110px 1fr}}
+@media(prefers-reduced-motion:reduce){.dbk-sp{animation:none}}
