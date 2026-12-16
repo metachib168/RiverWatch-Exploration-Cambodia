@@ -283,11 +283,15 @@ button.vh[hidden]{display:none}
 .wpg{display:grid;gap:2.6rem;margin-top:1.8rem}
 .wpgroup h3{display:flex;align-items:center;gap:.75rem;font:400 clamp(1.25rem,2.4vw,1.6rem) var(--serif);margin:0 0 1rem}
 .wpgroup .n{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:#0f2547;color:#f5b83d;font:700 .85rem var(--sans)}
-.wpgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,240px));gap:1rem}
-.wpgrid figure{margin:0;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(15,37,71,.14);transition:transform .3s}
+/* Justified photo rows: every photo keeps its real shape (--r = width/height), and every row
+   shares one height (--h). Each figure grows in proportion to its ratio, so heights stay equal;
+   a row is never wider than its photos at --h, and shrinks evenly to fit narrow screens. */
+.wpgrid{--h:clamp(220px,30vw,340px);--gap:1rem;display:flex;align-items:flex-start;gap:var(--gap);
+  max-width:calc(var(--sum) * var(--h) + (var(--n) - 1) * var(--gap))}
+.wpgrid figure{flex:var(--r) 1 0%;min-width:0;aspect-ratio:var(--r);margin:0;border-radius:20px;overflow:hidden;background:#dfe9f8;box-shadow:0 10px 26px rgba(15,37,71,.14);transition:transform .3s}
 .wpgrid figure:hover{transform:translateY(-4px)}
-.wpgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
-.wpgrid figure.wide{grid-column:span 2}.wpgrid figure.wide img{aspect-ratio:16/9}
+.wpgrid img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:640px){.wpgrid{--gap:.6rem}.wpgrid figure{border-radius:14px}}
 .wpgrid figcaption{padding:.7rem .9rem .9rem;font-size:.95rem;line-height:1.35}
 /* review comments: Khmer labels closer, vision card animation */
 html[lang="km"] .vmc small{letter-spacing:0}
