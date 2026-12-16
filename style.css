@@ -18,6 +18,8 @@ nav{display:flex;gap:1.4rem}nav a{text-decoration:none;color:var(--soft);font-we
 .lang{display:flex;background:var(--card);border-radius:99px;padding:3px}
 .lang button{font:500 .85rem var(--sans);border:0;background:none;color:var(--soft);padding:.3rem .8rem;border-radius:99px;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--green);color:#fff}
+.menub{display:none;align-items:center;justify-content:center;width:42px;height:42px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--green);font:700 1.25rem/1 var(--sans);cursor:pointer;padding:0}
+.menub:hover,.menub[aria-expanded=true]{background:var(--card)}
 .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center;padding-block:clamp(2.5rem,6vw,5rem)}
 .tag{border-radius:18px!important;line-height:1.4;max-width:34rem;display:inline-block;background:var(--card);color:var(--green);font-weight:600;font-size:.85rem;padding:.3rem .9rem;border-radius:99px;margin-bottom:1.2rem}
 h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.08;margin:0}
@@ -215,7 +217,8 @@ footer .copy{border-color:#2a4a82}
 nav{gap:1.1rem;white-space:nowrap}nav a{font-size:.9rem}
 header .wrap{gap:1rem}
 .cast .btn.ghost2{background:none;color:#fff;border:2px solid #9fb4d9}
-@media(max-width:1060px){nav{display:none}}
+@media(max-width:1060px){header .wrap{flex-wrap:wrap;gap:.8rem}nav{display:none}nav.open{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;order:5;flex:0 0 100%;padding:.4rem 0 .2rem;border-top:1px solid var(--line);white-space:normal}nav.open a{padding:.4rem 0}.menub{display:inline-flex}}
+@media(max-width:420px){header .wrap{gap:.5rem}.brand{font-size:1.1rem;gap:.45rem}.brand svg{width:30px;height:30px}.lang button{padding:.25rem .55rem;font-size:.8rem}.menub{width:38px;height:38px}}
 .plbtn{font:600 .9rem var(--sans);border:2px solid #f5b83d;background:none;color:#f5b83d;border-radius:99px;padding:.5rem 1rem;cursor:pointer}.plbtn:hover{background:#f5b83d;color:#0f2547}.cast .btn{cursor:pointer;border:0}.cast .btn.ghost2{border:2px solid #9fb4d9}html[lang="km"] body,html[lang="km"] h1,html[lang="km"] h2,html[lang="km"] h3,html[lang="km"] h4,html[lang="km"] p,html[lang="km"] a,html[lang="km"] button,html[lang="km"] small,html[lang="km"] span,html[lang="km"] b,html[lang="km"] strong,html[lang="km"] em,html[lang="km"] div{font-family:"RWKhmer","Battambang","Noto Sans Khmer","Khmer OS",sans-serif}
 *,*::before,*::after{font-style:normal!important}
 em,i{font-style:normal!important}

@@ -1,20 +1,24 @@
-# Organise Website code by BroTra
+# RiverWatch Cambodia website
 
-The original single-file page has been separated into three files without intentionally changing its content, styling, or JavaScript behavior.
+A student-led exploration of affordable LoRa water monitoring for communities in Cambodia.
 
 ## Structure
 
 ```text
-riverwatch-cambodia-organized/
+RiverWatch-Exploration-Cambodia/
 ├── index.html
-├── css/
-│   └── style.css
-└── js/
-    └── script.js
+├── style.css
+├── script.js
+├── final-video.mp4
+├── README.md
+├── README.txt
+└── assets/
+    ├── fonts/
+    └── images/
 ```
 
 ## Preview
 
-Open `index.html` in a browser. For a local development server, open this folder in VS Code and use the Live Server extension.
+Open `index.html` in Chrome, Edge, Firefox or Safari. Keep `index.html`, `style.css`, `script.js`, `final-video.mp4` and the `assets` folder together in the same directory. For a local development server, open this folder in VS Code and use the Live Server extension.
 
-Keep the `css` and `js` folders beside `index.html`; their paths are referenced from the HTML file.
+The page works offline using the saved MRC river-data snapshot. An internet connection is needed for Google Fonts, live Open-Meteo weather, and external links to the MRC and other resources.
