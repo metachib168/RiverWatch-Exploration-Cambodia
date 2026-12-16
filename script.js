@@ -81,10 +81,13 @@ var T={
 };
 var pg=[{t:"cover"},{t:"inside"}],starts=[];
 function add(c,items){if(pg.length%2)pg.push({t:"blank"});starts.push(pg.length/2);pg.push({t:"chap",c:c});items.forEach(function(x){pg.push(x)})}
-add(0,kk.map(function(u){return{t:"img",u:u}}));
-add(1,sr.map(function(u){return{t:"img",u:u}}));
-add(2,mk.map(function(u){return{t:"img",u:u}}));
-var wp=[].map.call(document.querySelectorAll("#progress figure img"),function(i){return i.getAttribute("src")});add(3,wp.map(function(u){return{t:"img",u:u}}));
+/* pixel size of each photo-book picture (default 900x600), so lazy-loaded images reserve their space */
+var DIM={"058":"900x675","061":"900x675","062":"900x675","064":"900x675","066":"900x675","067":"900x675","070":"900x675","071":"900x675","072":"900x675","075":"900x675","060":"600x900","079":"600x900","080":"600x900","091":"600x900","073":"506x900","074":"506x900"};
+function im(u){var m=u.match(/img-(\d+)/),d=((m&&DIM[m[1]])||"900x600").split("x");return{t:"img",u:u,w:+d[0],h:+d[1]}}
+add(0,kk.map(im));
+add(1,sr.map(im));
+add(2,mk.map(im));
+var wp=[].map.call(document.querySelectorAll("#progress figure img"),function(i){return{t:"img",u:i.getAttribute("src"),w:+i.getAttribute("width")||900,h:+i.getAttribute("height")||600}});add(3,wp);
 if(pg.length%2)pg.push({t:"blank"});pg.push({t:"thanks"});pg.push({t:"back"});
 var N=pg.length/2,cur=0,bk=document.getElementById("bk"),sh=[],faces=[];
 function L(){return document.documentElement.lang==="km"?"km":"en"}
@@ -96,7 +99,7 @@ function html(i){var q=pg[i],l=L(),c;
  if(q.t==="blank")return['bl','<span style="color:#17407a">'+WV+'</span>'];
  if(q.t==="chap"){c=T.chap[q.c][l];return['ch" style="--c:'+CH[q.c][0],'<small>'+c[0]+'</small><h3>'+c[1]+'</h3><p>'+c[2]+'</p>']}
  if(q.t==="ph")return['ph','<div class="dash"><div>'+WV+'<br>'+T.ph[l]+'</div></div><span class="no">'+(i-1)+'</span>'];
- return['','<img src="'+q.u+'" alt="'+T.photoAlt[l]+'" loading="lazy"><span class="no">'+(i-1)+'</span>'];
+ return['','<img src="'+q.u+'" width="'+q.w+'" height="'+q.h+'" alt="'+T.photoAlt[l]+'" loading="lazy"><span class="no">'+(i-1)+'</span>'];
 }
 function paint(f,i){var h=html(i);f.className="fc "+(i%2?"l":"r")+" "+h[0].replace(/"[^]*$/,"");if(h[0].indexOf("style=")>-1)f.setAttribute("style",h[0].split('style="')[1]);f.innerHTML=h[1]}
 for(var k=0;k<N;k++){var e=document.createElement("div");e.className="sh";var a=document.createElement("div"),b=document.createElement("div");e.appendChild(a);e.appendChild(b);bk.appendChild(e);sh.push(e);faces.push([a,b]);paint(a,2*k);paint(b,2*k+1)}
@@ -323,7 +326,9 @@ if("IntersectionObserver" in window){
 (function(){
  var root=document.getElementById("rvx");if(!root)return;
  var NAMES={"Real data": "ទិន្នន័យពិត", "Kratie · Mekong River": "ក្រចេះ · ទន្លេមេគង្គ", "Kompong Cham · Mekong River": "កំពង់ចាម · ទន្លេមេគង្គ", "Prek Kdam · Tonle Sap River": "ព្រែកដាំ · ទន្លេសាប", "Phnom Penh Port · Tonle Sap–Mekong junction": "កំពង់ផែភ្នំពេញ · ចំណុចជួបទន្លេសាប–មេគង្គ"};
- var RV_URL=window.RV_URL||"https://ffw.mrcmekong.org/bulletin.php";
+ /* ffw.mrcmekong.org does not allow other sites to read its page (no CORS header), so a direct fetch always fails.
+    Live refresh only runs when window.RV_URL points to a proxy that returns the bulletin HTML; otherwise the saved snapshot below is shown. */
+ var RV_URL=window.RV_URL||"";
  var DATA={retrieved:"2026-12-10",obsN:2,live:false,updated:null,
   dates:["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14"],rainDate:"2026-12-06",
   st:{"Kratie":[8.54,8.34,8.26,8.26,8.25,8.23,8.2,8.12,8.04],"Kompong Cham":[3.78,3.74,3.67,3.62,3.6,3.57,3.53,3.48,3.41],"Prek Kdam":[3.16,3.12,3.04,2.98,2.92,2.87,2.82,2.76,2.7],"Phnom Penh Port":[2.11,2.0,1.93,1.86,1.82,1.78,1.74,1.7,1.64]},
@@ -413,13 +418,13 @@ if("IntersectionObserver" in window){
   rows.forEach(function(r){var c=cells(r),n=c[0];if(!n)return;ST.forEach(function(s){if(n===s.k||n.indexOf(s.k)===0&&s.k!=="Phnom Penh Port"){var vals=lv.map(function(x){return parseFloat(c[x[0]])});if(vals.every(function(x){return!isNaN(x)})){out.st[s.k]=vals;var rv=parseFloat(c[rainCol[0]]);out.rain[s.k]=isNaN(rv)?0:rv}}})});
   return ST.every(function(s){return out.st[s.k]})?out:null};
  function refresh(){
-  if(!window.fetch)return;
+  if(!RV_URL||!window.fetch)return;
   fetch(RV_URL,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var o=window.rvParse(t);if(!o)throw 0;
    DATA.dates=o.dates;DATA.st=o.st;DATA.rain=o.rain;DATA.rainDate=o.rainDate;DATA.obsN=2;DATA.live=true;
    var n=new Date();DATA.updated=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Phnom_Penh"});render()}).catch(function(){})}
  render();refresh();
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
- setInterval(refresh,30*60*1000);
+ if(RV_URL)setInterval(refresh,30*60*1000);
  var lastDay=today();setInterval(function(){var d=today();if(d!==lastDay){lastDay=d;render()}},60*1000);
 })();
 

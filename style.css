@@ -138,7 +138,7 @@ footer .copy{border-color:#2a4a82}
 .fc.r{border-radius:0 14px 14px 0;box-shadow:inset 22px 0 26px -18px rgba(0,0,0,.35)}
 .fc.l{transform:rotateY(180deg);border-radius:14px 0 0 14px;box-shadow:inset -22px 0 26px -18px rgba(0,0,0,.35)}
 .fc .no{position:absolute;bottom:.7rem;font-size:.78rem;color:#7b86a0}
-.fc img{max-width:92%;max-height:88%;object-fit:contain;border:7px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:3px;background:#fff}
+.fc img{width:auto;height:auto;max-width:92%;max-height:88%;object-fit:contain;border:7px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.28);border-radius:3px;background:#fff}
 .fc.cv{background:linear-gradient(145deg,#17407a,#0b1c3b);color:#f5b83d;border:3px solid #f5b83d33}
 .fc.cv h3{font:400 clamp(1.4rem,3.6vw,2.6rem)/1.2 var(--serif);margin:.8rem 0 .4rem;color:#fff}
 .fc.cv svg{width:22%;max-width:90px}
