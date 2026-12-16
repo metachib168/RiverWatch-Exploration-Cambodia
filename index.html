@@ -17,7 +17,7 @@
     <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#2f6b55"/><path d="M6 22c4-5 8 3 12-1s8 3 12-2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="24" cy="12" r="3" fill="#e8c98a"/></svg>
     <span data-en="RiverWatch<small>CAMBODIA</small>" data-km="រីវើវ៉ច<small>ខេមបូឌា</small>">RiverWatch<small>CAMBODIA</small></span>
   </a>
-  <nav id="mainnav" aria-label="Main"><a href="#top" data-en="Home" data-km="ទំព័រដើម">Home</a><a href="#rivers" data-en="River data" data-km="ទិន្នន័យទន្លេ">River data</a><a href="#survey" data-en="Survey results" data-km="លទ្ធផលស្ទង់មតិ">Survey results</a><a href="#home" data-en="Our purpose" data-km="គោលបំណងរបស់យើង">Our purpose</a><a href="#work" data-en="Machines &amp; data" data-km="ឧបករណ៍ និងទិន្នន័យ">Machines &amp; data</a><a href="#docs" data-en="Documentation" data-km="ឯកសារ">Documentation</a><a href="#journey" data-en="Our journey" data-km="ដំណើររបស់យើង">Our journey</a><a href="#story" data-en="Get involved" data-km="ចូលរួមជាមួយយើង">Get involved</a></nav>
+  <nav id="mainnav" aria-label="Main"><a href="#top" data-en="Home" data-km="ទំព័រដើម">Home</a><a href="#rivers" data-en="River data" data-km="ទិន្នន័យទន្លេ">River data</a><a href="#live" data-en="Live sensors" data-km="ទិន្នន័យផ្ទាល់">Live sensors</a><a href="#survey" data-en="Survey results" data-km="លទ្ធផលស្ទង់មតិ">Survey results</a><a href="#home" data-en="Our purpose" data-km="គោលបំណងរបស់យើង">Our purpose</a><a href="#work" data-en="Machines &amp; data" data-km="ឧបករណ៍ និងទិន្នន័យ">Machines &amp; data</a><a href="#docs" data-en="Documentation" data-km="ឯកសារ">Documentation</a><a href="#journey" data-en="Our journey" data-km="ដំណើររបស់យើង">Our journey</a><a href="#story" data-en="Get involved" data-km="ចូលរួមជាមួយយើង">Get involved</a></nav>
   <div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">English</button><button id="km" aria-pressed="false">ខ្មែរ</button></div>
   <button type="button" class="menub" id="menub" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">☰</button>
 </div></header>
@@ -87,6 +87,13 @@
 </div>
 </section>
 
+<section class="s" id="live"><div class="wrap">
+  <div class="head"><small data-en="Live from our prototypes" data-km="ផ្ទាល់ពីឧបករណ៍គំរូរបស់យើង">Live from our prototypes</small><h2 data-en="Our sensors, <em>right now</em>" data-km="ឧបករណ៍ចាប់សញ្ញារបស់យើង <em>ឥឡូវនេះ</em>">Our sensors, <em>right now</em></h2>
+  <p class="lead" style="margin:1rem 0 0" data-en="Readings from the three sensors we are building: water level, water speed, and temperature with humidity. We are still testing them, so please do not use them as a flood warning." data-km="ទិន្នន័យពីឧបករណ៍ចាប់សញ្ញាទាំងបីដែលយើងកំពុងសាងសង់៖ កម្រិតទឹក ល្បឿនទឹក និងសីតុណ្ហភាពជាមួយសំណើម។ យើងនៅកំពុងសាកល្បងនៅឡើយ ដូច្នេះសូមកុំប្រើវាជាការព្រមានអំពីទឹកជំនន់។">Readings from the three sensors we are building: water level, water speed, and temperature with humidity. We are still testing them, so please do not use them as a flood warning.</p></div>
+  <iframe id="livef" class="livef" data-src="dashboard.html" title="Live sensor dashboard"></iframe>
+  <p class="cap" style="text-align:center"><a href="dashboard.html" target="_blank" rel="noopener" id="livea" data-en="Open the dashboard on its own page ↗" data-km="បើកផ្ទាំងទិន្នន័យនៅទំព័រផ្ទាល់ខ្លួន ↗">Open the dashboard on its own page ↗</a></p>
+</div></section>
+
 <section class="s" id="provinces"><div class="wrap">
 <div class="head"><small data-en="Province by province" data-km="តាមខេត្តនីមួយៗ">Province by province</small><h2 data-en="Choose your <em>province</em>" data-km="ជ្រើសរើស<em>ខេត្តរបស់អ្នក</em>">Choose your <em>province</em></h2>
 <p class="lead" style="margin:1rem 0 0" data-en="24 provinces and Phnom Penh. Tap one to see its 7-day weather and any MRC river station there." data-km="២៤ ខេត្ត និងរាជធានីភ្នំពេញ។ ចុចលើខេត្តមួយ ដើម្បីមើលអាកាសធាតុ ៧ ថ្ងៃ និងស្ថានីយទន្លេ MRC។">24 provinces and Phnom Penh. Tap one to see its 7-day weather and any MRC river station there.</p></div>
@@ -109,7 +116,7 @@
     <div>
       <small style="color:var(--green);font-weight:600" data-en="On our workbench" data-km="នៅលើតុធ្វើការរបស់យើង">On our workbench</small>
       <h3 data-en="A small device. A closer look at the water." data-km="ឧបករណ៍តូចមួយ។ ការមើលទឹកឱ្យកាន់តែជិត។">A small device. A closer look at the water.</h3>
-      <p data-en="We’re exploring how sensors and LoRa radio can help us follow water levels and rainfall, even where internet access is limited. This page shows no live readings." data-km="យើងកំពុងស្វែងយល់ពីរបៀបដែលឧបករណ៍ចាប់សញ្ញា និងវិទ្យុ ឡូរ៉ា អាចជួយយើងតាមដានកម្រិតទឹក និងទឹកភ្លៀង សូម្បីតែនៅកន្លែងដែលអ៊ីនធឺណិតមានកំណត់។ ទំព័រនេះមិនបង្ហាញទិន្នន័យផ្ទាល់ទេ។">We’re exploring how sensors and LoRa radio can help us follow water levels and rainfall, even where internet access is limited. This page shows no live readings.</p>
+      <p data-en="We’re exploring how sensors and LoRa radio can help us follow water levels and rainfall, even where internet access is limited. You can see our test readings live on this page." data-km="យើងកំពុងស្វែងយល់ពីរបៀបដែលឧបករណ៍ចាប់សញ្ញា និងវិទ្យុ ឡូរ៉ា អាចជួយយើងតាមដានកម្រិតទឹក និងទឹកភ្លៀង សូម្បីតែនៅកន្លែងដែលអ៊ីនធឺណិតមានកំណត់។ អ្នកអាចមើលទិន្នន័យសាកល្បងរបស់យើងផ្ទាល់នៅលើទំព័រនេះ។">We’re exploring how sensors and LoRa radio can help us follow water levels and rainfall, even where internet access is limited. You can see our test readings live on this page.</p>
       <a class="btn" href="#tech" data-en="Meet our machines" data-km="ស្គាល់ឧបករណ៍របស់យើង">Meet our machines</a><a class="btn ghost" style="margin-left:.6rem" href="#progress" data-en="See our working progress" data-km="មើលវឌ្ឍនភាពការងាររបស់យើង">See our working progress</a>
     </div>
     <div class="sensor">
@@ -128,7 +135,7 @@
   <div class="links" id="story">
     <a class="link" href="#home"><small data-en="The reason behind it" data-km="មូលហេតុនៅពីក្រោយគម្រោងនេះ">The reason behind it</small><h3 data-en="Why water? Why Cambodia?" data-km="ហេតុអ្វីទឹក? ហេតុអ្វីកម្ពុជា?">Why water? Why Cambodia?</h3><p data-en="Start with the communities and questions that brought us here." data-km="ចាប់ផ្តើមពីសហគមន៍ និងសំណួរដែលនាំយើងមកដល់ទីនេះ។">Start with the communities and questions that brought us here.</p></a>
     <a class="link" href="#journey"><small data-en="From our team" data-km="ពីក្រុមរបស់យើង">From our team</small><h3 data-en="Our journey" data-km="ដំណើររបស់យើង">Our journey</h3><p data-en="Follow the process. See where we are now, what comes next, and what we hope to learn." data-km="តាមដានដំណើរការ។ មើលថាយើងនៅត្រង់ណា អ្វីជាជំហានបន្ទាប់ និងអ្វីដែលយើងសង្ឃឹមថានឹងរៀនបាន។">Follow the process. See where we are now, what comes next, and what we hope to learn.</p></a>
-    <a class="link demo" href="#rivers"><small data-en="Want to try the readings?" data-km="ចង់សាកល្បងមើលទិន្នន័យទេ?">Want to try the readings?</small><h3 data-en="Open the demo" data-km="បើកគំរូសាកល្បង">Open the demo</h3><p data-en="Our dashboard will use sample data so you can explore the idea. It isn’t live yet." data-km="ផ្ទាំងបង្ហាញរបស់យើងនឹងប្រើទិន្នន័យគំរូ ដើម្បីឱ្យអ្នកអាចស្វែងយល់ពីគំនិតនេះ។ វាមិនទាន់ដំណើរការផ្ទាល់នៅឡើយទេ។">Our dashboard will use sample data so you can explore the idea. It isn’t live yet.</p></a>
+    <a class="link demo" href="#live"><small data-en="Want to try the readings?" data-km="ចង់សាកល្បងមើលទិន្នន័យទេ?">Want to try the readings?</small><h3 data-en="See our live sensors" data-km="មើលទិន្នន័យផ្ទាល់">See our live sensors</h3><p data-en="Water level, water speed, temperature and humidity from our own prototypes, updated every few seconds." data-km="កម្រិតទឹក ល្បឿនទឹក សីតុណ្ហភាព និងសំណើមពីឧបករណ៍គំរូរបស់យើងផ្ទាល់ ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ប៉ុន្មានវិនាទីម្តង។">Water level, water speed, temperature and humidity from our own prototypes, updated every few seconds.</p></a>
   </div>
 </div></section>
 
@@ -242,5 +249,6 @@
 
 
 <script src="script.js"></script>
+<script src="live.js"></script>
 </body>
 </html>
