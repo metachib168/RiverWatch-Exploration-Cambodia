@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RiverWatch Cambodia: live sensors</title>
+<script>
+/* ?lang=km  = Khmer.   ?embed=1 = shown inside index.html (no title, height follows the content) */
+var QUERY = new URLSearchParams(location.search), KHMER = QUERY.get('lang') === 'km', EMBED = QUERY.get('embed') === '1' && parent !== window;
+document.documentElement.lang = KHMER ? 'km' : 'en';
+if (EMBED) document.documentElement.classList.add('embed');
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* ---------- colours: river slate, water, reed green, evening amber ---------- */
+@font-face{font-family:"RWKhmer";font-weight:100 500;font-display:swap;unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D;src:url(assets/fonts/font-01.ttf) format("truetype")}
+@font-face{font-family:"RWKhmer";font-weight:600 900;font-display:swap;unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D;src:url(assets/fonts/font-02.ttf) format("truetype")}
+:root{
+  --bg:#f5f8fd;--panel:#ffffff;--tint:#dfe9f8;--text:#22345a;--muted:#566785;--line:#d8e2f1;--vh:1vh;
+  --level:#2f7fa6;--speed:#2c8370;--temp:#b06a33;--hum:#2f7fa6;--red:#b8503f;--ok:#2c8370;
+  --abyss:#3b7a96;--abyss2:#336e89;--brass:#e2b065;--sky:#e1ebed;--hill:#d0dedf;--river:#7db4cd;--deep:#69a4c0;--bed:#b1ae9f;--deck:#91a3ab;--plate:#fbfaf5;--ink:#43565f;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "RWKhmer","Figtree",system-ui,sans-serif}
+:lang(km) body{line-height:1.8}
+h1,h2,h3,p,dl,dd{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--level);outline-offset:3px;border-radius:6px}
+.page{padding:0 clamp(18px,4vw,72px) 72px}
+[hidden]{display:none!important}
+html.embed{--vh:7.6px;background:transparent}
+.embed body{background:transparent;overflow:hidden}
+.embed .page{padding:4px 4px 8px}
+.embed .top{justify-content:center;padding:0 0 22px}
+.embed .top h1{display:none}
+.embed .tabs{order:0;width:auto;max-width:100%;margin:0 auto}
+.embed #scene{height:clamp(240px,34vw,360px)}
+.small{color:var(--muted);margin-top:26px}
+
+/* ---------- top ---------- */
+.top{display:flex;align-items:center;gap:20px 40px;padding:20px 0 22px}
+.top h1{font-size:18px;font-weight:500;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tabs button{padding:8px 17px;border-radius:999px;font-size:15.5px;color:var(--muted);white-space:nowrap}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{background:var(--tint);color:var(--text)}
+.tabs button.lost::after{content:"";display:inline-block;width:8px;height:8px;margin-left:9px;border-radius:50%;background:var(--red);vertical-align:2px}
+.theme{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.theme:hover{color:var(--text);background:var(--panel)}
+.note{padding:14px 20px;margin-bottom:24px;border-radius:10px;background:var(--panel);border-left:5px solid var(--temp)}
+.note.bad{border-color:var(--red);font-weight:600}
+@media (max-width:1080px){.top{flex-wrap:wrap;justify-content:space-between;padding:18px 0 20px}.tabs{order:3;width:100%;margin:0}}
+
+/* ---------- overview ---------- */
+#scene{display:block;width:100%;height:clamp(240px,calc(calc(100 * var(--vh)) - 380px),510px);border-radius:16px}
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3vw,56px);margin-top:clamp(32px,calc(5 * var(--vh)),52px)}
+.reading{display:flex;align-items:center;gap:clamp(18px,1.8vw,30px);width:100%;text-align:left}
+.what{min-width:0}
+.name{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:500;line-height:1.2}
+.name svg,.title svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.reading:hover .name span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;text-decoration-color:var(--c)}
+.num{font-weight:500;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num small{font-size:.42em;font-weight:400;color:var(--muted);margin-left:.22em}
+.num.second small{font-size:.56em}
+.pair{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 36px;margin:6px 0 4px}
+.reading .num{font-size:clamp(36px,2.6vw,46px)}
+.reading .pair{gap:2px 22px}
+.reading .line{margin:0}
+.reading .num.second{font-size:clamp(23px,1.65vw,29px)}
+.live{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font:600 14px/1 "RWKhmer","Figtree",system-ui,sans-serif;color:var(--ok);white-space:nowrap}
+.name .live svg{width:26px;height:26px;stroke:currentColor;stroke-width:2}
+.live b{font-weight:600}
+.live circle{fill:currentColor;stroke:none}
+.live .near,.live .far{animation:signal 1.8s infinite}
+.live .far{animation-delay:.25s}
+@keyframes signal{0%,70%,100%{opacity:1}35%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.live path{animation:none!important}}
+.live.off{color:var(--red)}
+.live.off path{display:none}
+.live.off circle{fill:none;stroke:currentColor;stroke-width:2.5}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin-top:8px}
+.line .live{margin:0;font-size:15px}
+.line .live svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#view-level .line .live,#view-level .line .state,.wet .live,.wet .live.off{color:inherit;opacity:1}
+.state{font-size:15px;color:var(--muted)}
+.state.bad{color:var(--red)}
+.mini{flex:none;border-radius:50%;width:clamp(96px,8vw,140px);height:clamp(96px,8vw,140px)}
+.today{display:block;margin-top:2px;color:var(--muted)}
+.today b{font-weight:400;color:var(--text);white-space:nowrap}
+.gone .num{opacity:.4}
+@media (max-width:760px){.readings{grid-template-columns:1fr;gap:30px}.mini{width:104px;height:104px}#scene{height:240px}}
+
+/* ---------- one sensor ---------- */
+.title{display:flex;align-items:center;gap:14px}
+.title h2{font-size:clamp(24px,2vw,32px);font-weight:500;line-height:1.1}
+.plain{margin:14px 0 clamp(26px,calc(4 * var(--vh)),44px)}
+/* the picture of one sensor, with its numbers on the calm left side */
+.hero{position:relative;height:clamp(270px,calc(36 * var(--vh)),400px);margin-bottom:clamp(32px,calc(4.5 * var(--vh)),48px)}
+.hero>canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:18px}
+.now{position:relative;height:100%;width:56%;padding:clamp(24px,3vw,48px);display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,calc(3 * var(--vh)),34px);align-items:flex-start;pointer-events:none}
+.now .title svg{width:34px;height:34px;stroke-width:1.7}
+.now .pair{margin:0 0 4px}
+.now .num{font-size:clamp(46px,3.9vw,66px)}
+.now .num.second{font-size:clamp(28px,2.3vw,38px)}
+.now .state,.now .num small{color:inherit;opacity:.85}
+.now .state{font-size:16px}
+.now .state.bad{color:inherit;font-weight:600;opacity:1}
+.wet .now{color:#fff;--c:#fff}
+@media (max-width:760px){.hero{height:auto}.hero>canvas{position:static;height:230px;display:block}.now{width:auto;padding:22px 0 0;gap:14px;height:auto}#view-level .line .live,.wet .live{color:var(--ok)}#view-level .line .live.off,.wet .live.off{color:var(--red)}.wet .now{color:var(--text);--c:var(--speed)}}
+.sensor{display:grid;grid-template-columns:minmax(270px,23%) minmax(0,1fr);gap:40px clamp(40px,5vw,96px);align-items:start}
+.about{color:var(--muted);max-width:34ch}
+dl{margin-top:26px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}
+dt{color:var(--muted)}
+dd{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+.ranges{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-bottom:22px}
+.ranges button,.wins button{padding:5px 0;color:var(--muted);border-bottom:2px solid transparent}
+.ranges button:hover,.wins button:hover{color:var(--text)}
+.ranges button.on{color:var(--text);font-weight:600;border-color:var(--c)}
+.ranges input{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--muted)}
+.plot{position:relative;margin-bottom:26px}
+.plot canvas{display:block;width:100%;height:clamp(260px,calc(38 * var(--vh)),430px);touch-action:pan-y}
+.plot.half canvas{height:clamp(190px,calc(25 * var(--vh)),290px)}
+.plot h3{font-size:16px;font-weight:500;margin-bottom:8px}
+.tip{position:absolute;display:none;pointer-events:none;padding:9px 14px;border-radius:8px;background:var(--text);color:var(--bg);font-size:14px;line-height:1.45;white-space:nowrap}
+.tip b{font-size:17px}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 40px;color:var(--muted)}
+.under b{color:var(--text);font-weight:500}
+.wins button{margin-left:16px}
+.wins button.on{color:var(--text);font-weight:600}
+.days{margin-top:clamp(52px,calc(8 * var(--vh)),88px)}
+.days h3{font-size:22px;font-weight:500;margin-bottom:6px}
+.days p{color:var(--muted);margin-bottom:22px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{text-align:left;font-weight:400;color:var(--muted);padding:0 24px 12px 0}
+td{padding:14px 24px 14px 0;border-top:1px solid var(--line)}
+td:first-child,td button{font-weight:500}
+td button:hover,tr.on td button{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--c)}
+@media (max-width:900px){.sensor{grid-template-columns:1fr}.ranges input{margin-left:0}}
+
+/* ---------- saved data ---------- */
+.which{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-bottom:clamp(30px,calc(4.5 * var(--vh)),46px)}
+.which h3{font-size:22px;font-weight:500;margin-right:12px}
+.which button{padding:5px 0;color:var(--muted);border-bottom:2px solid transparent}
+.which button:hover{color:var(--text)}
+.which button.on{color:var(--text);font-weight:600;border-color:var(--c)}
+.which input{background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(32px,5vw,96px)}
+.files .num{font-size:clamp(34px,2.6vw,44px);margin:12px 0 4px}
+.files p{color:var(--muted);margin-bottom:22px;min-height:1.55em}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:9px 17px;border-radius:8px;border:1px solid var(--line);font-weight:500;color:var(--text);text-decoration:none;background:transparent}
+.btn:hover{border-color:var(--muted)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover svg .fall{transform:translateY(2px)}
+.btn svg .fall{transition:transform .15s}
+.btn.main{background:var(--tint);border-color:var(--tint)}
+.btn.none{opacity:.4;pointer-events:none}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{border-color:var(--red)}
+.care{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(32px,5vw,96px);margin-top:clamp(56px,calc(9 * var(--vh)),96px);padding-top:34px;border-top:1px solid var(--line)}
+.care h3{font-size:19px;font-weight:500}
+.care p{color:var(--muted);max-width:52ch;margin:4px 0 18px}
+@media (max-width:760px){.files,.care{grid-template-columns:1fr}}
+dialog{border:0;border-radius:16px;padding:32px;max-width:460px;background:var(--panel);color:var(--text)}
+dialog::backdrop{background:rgba(8,18,24,.6)}
+dialog h3{font-size:21px;font-weight:500;margin-bottom:10px}
+dialog p{color:var(--muted);margin-bottom:26px}
+dialog div{display:flex;gap:12px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);padding:13px 22px;border-radius:9px;background:var(--text);color:var(--bg);font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>RiverWatch Cambodia</h1>
+    <nav class="tabs" id="tabs">
+      <button data-t="home" data-tr>Overview</button>
+      <button data-t="level" data-tr>Water level</button>
+      <button data-t="speed" data-tr>Water speed</button>
+      <button data-t="climate" data-tr>Temperature &amp; humidity</button>
+      <button data-t="data" data-tr>Saved data</button>
+    </nav>
+  </header>
+
+  <p class="note bad" id="unreachable" data-tr hidden>The sensor data cannot be reached right now. Check your internet connection.</p>
+  <p class="note bad" id="alert" hidden></p>
+
+  <main>
+    <div id="view-home">
+      <canvas id="scene" role="img" aria-label="The river under the sensor, drawn from the live readings"></canvas>
+      <div class="readings" id="readings"></div>
+    </div>
+    <div id="view-level" hidden></div>
+    <div id="view-speed" hidden></div>
+    <div id="view-climate" hidden></div>
+    <div id="view-data" style="--c:var(--level)" hidden>
+      <div class="hero"><canvas data-k="scene" aria-hidden="true"></canvas><div class="now">
+        <div class="title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12M11 4v4c-3 1.500-4 3.500-4 6v11a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V14c0-2.500-1-4.500-4-6V4"/><path d="M7 18c3-1.700 6-1.700 9 0s6 1.700 9 0"/></svg><h2 data-tr>Saved data</h2></div>
+        <div><div class="pair"><div class="num"><span id="total">--</span><small data-tr>readings</small></div></div><p class="state" id="saving" data-tr>Counting</p></div>
+      </div></div>
+      <div class="which" id="which"><h3 data-tr>Download</h3><button data-all="1" class="on" data-tr>All days</button><button data-all="0" data-tr>One day</button><input type="date" aria-label="Day to download" hidden></div>
+      <div class="files" id="files"></div>
+      <p class="small" data-tr>The CSV file has one average for each minute.</p>
+    </div>
+  </main>
+</div>
+
+
+<script>
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* ---------- words ---------- */
+const WORDS = {
+ "Water level": "កម្រិតទឹក",
+ "Water speed": "ល្បឿនទឹក",
+ "Temperature & humidity": "សីតុណ្ហភាព និងសំណើម",
+ "Temperature": "សីតុណ្ហភាព",
+ "Humidity": "សំណើម",
+ "Measured from the sensor down to the water. A smaller number means the water is higher.": "វាស់ពីឧបករណ៍ចាប់សញ្ញាចុះដល់ផ្ទៃទឹក។ លេខកាន់តែតូច មានន័យថាទឹកកាន់តែខ្ពស់។",
+ "Water turns a small wheel in the sensor. The speed is worked out from the flow and the pipe size.": "ទឹកបង្វិលកង់តូចមួយក្នុងឧបករណ៍ចាប់សញ្ញា។ ល្បឿនត្រូវបានគណនាពីលំហូរទឹក និងទំហំបំពង់។",
+ "At 100 % humidity the air cannot hold any more water.": "នៅពេលសំណើម 100 % ខ្យល់មិនអាចផ្ទុកចំហាយទឹកបន្ថែមទៀតបានទេ។",
+ "Highest water today": "ទឹកខ្ពស់បំផុតថ្ងៃនេះ",
+ "Lowest water today": "ទឹកទាបបំផុតថ្ងៃនេះ",
+ "Average today": "មធ្យមភាគថ្ងៃនេះ",
+ "Fastest today": "លឿនបំផុតថ្ងៃនេះ",
+ "Highest flow today": "លំហូរខ្លាំងបំផុតថ្ងៃនេះ",
+ "Temperature today": "សីតុណ្ហភាពថ្ងៃនេះ",
+ "Humidity today": "សំណើមថ្ងៃនេះ",
+ "Highest water": "ទឹកខ្ពស់បំផុត",
+ "Lowest water": "ទឹកទាបបំផុត",
+ "Average": "មធ្យមភាគ",
+ "Fastest": "លឿនបំផុត",
+ "Highest flow": "លំហូរខ្លាំងបំផុត",
+ "Coolest": "ត្រជាក់បំផុត",
+ "Warmest": "ក្តៅបំផុត",
+ "Least humid": "សំណើមទាបបំផុត",
+ "Most humid": "សំណើមខ្ពស់បំផុត",
+ "none yet": "មិនទាន់មាន",
+ "Today": "ថ្ងៃនេះ",
+ "Live": "ផ្ទាល់",
+ "Offline": "ក្រៅបណ្តាញ",
+ "1 hour": "1 ម៉ោង",
+ "6 hours": "6 ម៉ោង",
+ "24 hours": "24 ម៉ោង",
+ "7 days": "7 ថ្ងៃ",
+ "30 days": "30 ថ្ងៃ",
+ "2 min": "2 នាទី",
+ "5 min": "5 នាទី",
+ "15 min": "15 នាទី",
+ "No readings in this time.": "គ្មានទិន្នន័យក្នុងរយៈពេលនេះទេ។",
+ "No readings in this time": "គ្មានទិន្នន័យក្នុងរយៈពេលនេះទេ",
+ "Loading": "កំពុងផ្ទុក",
+ "Waiting for the sensor": "កំពុងរង់ចាំឧបករណ៍ចាប់សញ្ញា",
+ "No readings today": "គ្មានទិន្នន័យថ្ងៃនេះទេ",
+ "Highest today": "ខ្ពស់បំផុតថ្ងៃនេះ",
+ "Lowest today": "ទាបបំផុតថ្ងៃនេះ",
+ "% humidity": "សំណើម %",
+ "Level": "កម្រិត",
+ "Speed": "ល្បឿន",
+ "Air": "ខ្យល់",
+ "down to the water": "ចុះដល់ផ្ទៃទឹក",
+ "The water is flowing": "ទឹកកំពុងហូរ",
+ "No flow right now": "ឥឡូវនេះគ្មានទឹកហូរទេ",
+ "Air near the water": "ខ្យល់នៅជិតទឹក",
+ "The water is steady": "កម្រិតទឹកនៅថេរ",
+ "Measuring": "កំពុងវាស់",
+ "Not connected yet": "មិនទាន់បានភ្ជាប់",
+ "Nothing saved yet": "មិនទាន់មានទិន្នន័យ",
+ "Overview": "ទិដ្ឋភាពទូទៅ",
+ "Saved data": "ទិន្នន័យដែលបានរក្សាទុក",
+ "Daily summary": "សង្ខេបប្រចាំថ្ងៃ",
+ "Choose a day to see its graph.": "ជ្រើសរើសថ្ងៃមួយ ដើម្បីមើលក្រាហ្វរបស់វា។",
+ "Day": "ថ្ងៃ",
+ "Readings": "ចំនួនទិន្នន័យ",
+ "Show the last": "បង្ហាញរយៈពេល",
+ "No saved readings yet.": "មិនទាន់មានទិន្នន័យទេ។",
+ "Show one day": "បង្ហាញមួយថ្ងៃ",
+ "readings": "ទិន្នន័យ",
+ "Download": "ទាញយក",
+ "All days": "ថ្ងៃទាំងអស់",
+ "One day": "មួយថ្ងៃ",
+ "Download CSV": "ទាញយក CSV",
+ "Counting": "កំពុងរាប់",
+ "Connecting": "កំពុងភ្ជាប់",
+ "The sensor data cannot be reached right now. Check your internet connection.": "មិនអាចទៅដល់ទិន្នន័យឧបករណ៍ចាប់សញ្ញាបានទេនៅពេលនេះ។ សូមពិនិត្យអ៊ីនធឺណិតរបស់អ្នក។",
+ "The CSV file has one average for each minute.": "ឯកសារ CSV មានតម្លៃមធ្យមមួយសម្រាប់រៀងរាល់នាទី។",
+ "to": "ដល់",
+ "Highest water ": "ទឹកខ្ពស់បំផុត ",
+ ", lowest ": " ទាបបំផុត ",
+ ", average ": " មធ្យមភាគ ",
+ "Fastest ": "លឿនបំផុត ",
+ ", highest flow ": " លំហូរខ្លាំងបំផុត ",
+ "Temperature ": "សីតុណ្ហភាព ",
+ ", humidity ": " សំណើម ",
+ "seconds": "វិនាទី",
+ "minutes": "នាទី",
+ "hours": "ម៉ោង",
+ "days": "ថ្ងៃ"
+};
+const say = text => KHMER && WORDS[text] || text;                    // the sentence in the language of the page
+const TO = ' ' + say('to') + ' ';
+const MONTHS = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'], WEEK = ['អាទិត្យ', 'ចន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍'];
+const dayText = (d, week) => KHMER ? (week ? WEEK[d.getDay()] + ' ' : '') + d.getDate() + ' ' + MONTHS[d.getMonth()] : d.toLocaleDateString('en-GB', Object.assign({day: 'numeric', month: 'short'}, week ? {weekday: 'short'} : {}));
+
+/* ---------- the readings come from Firebase ----------
+   water_server.py on the team's PC sends them there. This page only reads.
+   A saved row is [number of readings, average, lowest, highest] and the same three for the second value. */
+const CLOUD = 'https://reverwatch-7fc53-default-rtdb.firebaseio.com/riverwatch';
+const cloud = {live: null, offset: 0, stream: null, failed: false, opened: 0, points: {level: [], speed: [], climate: []}, kept: {}};
+const cloudNow = () => Date.now() / 1000 + cloud.offset;
+const none = {min: null, max: null, avg: null};
+
+async function ask(path, query){
+  const a = await fetch(CLOUD + path + '.json' + (query ? '?' + query : ''), {cache: 'no-store'});
+  if (!a.ok) throw new Error('Firebase ' + a.status);
+  return a.json();
+}
+function takeLive(v, first){
+  if (!v || !v.at) return;
+  const opening = !cloud.live;
+  cloud.live = v; cloud.failed = false;
+  if (!first) cloud.offset = v.at - Date.now() / 1000;             // it just arrived, so "now" here is "now" on the PC
+  for (const k in cloud.points){
+    const d = v.devices && v.devices[k], list = cloud.points[k], last = list.length ? list[list.length - 1][0] : 0;
+    if (d && d.seen && !d.error && d.value != null && d.seen > last + .5 && v.at - d.seen < 8) list.push([d.seen, d.value, d.value2]);
+    while (list.length && list[0][0] < v.at - 905) list.shift();
+  }
+  if (opening) setTimeout(() => dispatchEvent(new Event('firstreading')));
+}
+async function readRecent(){                                          // the last 15 minutes, once when the page opens
+  const j = await ask('/recent');
+  for (const k in cloud.points){
+    const old = (j && j[k]) || [], newest = old.length ? old[old.length - 1][0] : 0;
+    cloud.points[k] = old.concat(cloud.points[k].filter(p => p[0] > newest + .5));
+  }
+}
+function openStream(){                                                // Firebase pushes every new value to this page
+  if (cloud.stream || document.hidden) return;
+  let first = true;
+  const s = cloud.stream = new EventSource(CLOUD + '/live.json');
+  cloud.opened = Date.now();
+  const got = e => { const m = JSON.parse(e.data); if (!m) return; takeLive(m.path === '/' && e.type === 'put' ? m.data : Object.assign({}, cloud.live, m.path === '/' ? m.data : {[m.path.slice(1)]: m.data}), first); first = false; };
+  s.addEventListener('put', got); s.addEventListener('patch', got);
+  s.onerror = () => { if (!cloud.live || s.readyState === 2) cloud.failed = true; if (s.readyState === 2){ cloud.stream = null; setTimeout(openStream, 10000); } };
+  readRecent().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {                 // a hidden tab uses no data
+  if (document.hidden){ if (cloud.stream) cloud.stream.close(); cloud.stream = null; } else openStream();
+});
+
+const stat = (rows, a) => { let n = 0, sum = 0, lo = null, hi = null; for (const r of rows) if (r[a] != null){ n += r[0]; sum += r[0] * r[a]; if (lo == null || r[a + 1] < lo) lo = r[a + 1]; if (hi == null || r[a + 2] > hi) hi = r[a + 2]; } return n ? {min: lo, max: hi, avg: sum / n} : none; };
+const stats = rows => ({count: rows.reduce((a, r) => a + r[0], 0), v1: stat(rows, 1), v2: stat(rows, 4)});
+const whole = s => s ? {count: s.count || 0, v1: Object.assign({}, none, s.v1), v2: Object.assign({}, none, s.v2)} : {count: 0, v1: none, v2: none};
+async function rowsOf(part, key, from, to){                          // saved minutes or hours between two times, kept for half a minute
+  const size = part === 'hours' ? 3600 : 60, q = 'orderBy="$key"&startAt="' + Math.floor(from / size) + '"&endAt="' + Math.floor(to / size) + '"';
+  const name = part + key + Math.floor(from / size / 2) + '-' + Math.floor(to / size / 2), old = cloud.kept[name];
+  if (old && Date.now() - old.at < 30000) return old.rows;
+  const j = await ask('/' + part + '/' + key, q.replace(/"/g, '%22').replace('$', '%24'));
+  const rows = Object.entries(j || {}).filter(e => e[1]).map(([k, r]) => [+k * size, r]).sort((a, b) => a[0] - b[0]);
+  cloud.kept[name] = {at: Date.now(), rows};
+  return rows;
+}
+/* the same answers that the team's own dashboard gets from its server */
+async function getJSON(url){
+  const u = new URL(url, location.href), p = u.searchParams, key = p.get('device'), L = cloud.live, now = cloudNow();
+  if (u.pathname === '/api/device/history'){
+    const day = p.get('date'), span = {'1h': 3600, '6h': 21600, '24h': 86400, '7d': 604800, '30d': 2592000}[p.get('range')];
+    const t0 = day ? Date.parse(day + 'T00:00:00+07:00') / 1000 : now - span, t1 = day ? t0 + 86400 : now;                 // days are Cambodian days
+    const part = day || span <= 86400 ? 'minutes' : 'hours', size = part === 'hours' ? 3600 : 60, rows = await rowsOf(part, key, t0, t1 - (day ? 1 : 0));
+    return {t0, t1, bucket: size, stats: stats(rows.map(r => r[1])), points: rows.map(([at, r]) => [Math.min(at + size / 2, t1), r[1], r[4]])};
+  }
+  if (u.pathname === '/api/device/days'){
+    const j = await ask('/days/' + key, 'orderBy=%22%24key%22&limitToLast=30');
+    return {days: Object.keys(j || {}).sort().reverse().map(date => Object.assign({date}, stats([j[date]])))};
+  }
+  if (u.pathname === '/api/saved'){
+    const j = await ask('/saved'), out = {};
+    for (const k in cloud.points) out[k] = Object.assign({count: 0}, j && j[k]);
+    return {devices: out};
+  }
+  if (cloud.failed || (!L && Date.now() - cloud.opened > 12000)) throw new Error('no data');
+  if (u.pathname === '/api/device/live'){
+    if (!L) throw new Error('not here yet');
+    const after = +p.get('after'), from = now - (+p.get('seconds') || 300);
+    return {now, session_start: 1, today: whole(L && L.today && L.today[key]), points: cloud.points[key].filter(x => x[0] >= from && x[0] > after + .001)};
+  }
+  if (u.pathname === '/api/devices'){
+    const out = {};
+    for (const k in cloud.points){
+      const d = (L && L.devices && L.devices[k]) || {}, age = d.seen ? Math.max(0, now - d.seen) : null;
+      out[k] = {value: d.value, value2: d.value2, error: d.error, age, live: age != null && age < 12};
+    }
+    return {now, devices: out};
+  }
+  const lv = L && L.devices && L.devices.level;                       // /api/latest
+  return {now, dist: lv ? lv.value : null, alert: L && now - L.at < 60 ? L.alert : null, trend: (L && L.trend) || {}, config: Object.assign({scale_max: 120}, L && L.config)};
+}
+async function saveCSV(key, day){
+  const from = day ? Date.parse(day + 'T00:00:00+07:00') / 1000 : 0, rows = await rowsOf('minutes', key, from, day ? from + 86399 : cloudNow());
+  const names = {level: ['sensor_to_water_cm'], speed: ['water_speed_m_s', 'flow_l_min'], climate: ['temperature_c', 'humidity_percent']}[key];
+  const lines = [['date_time_cambodia', 'readings', ...names].join(',')].concat(rows.map(([at, r]) => [new Date((at + 25200) * 1000).toISOString().slice(0, 16).replace('T', ' '), r[0], r[1], ...(names[1] ? [r[4] == null ? '' : r[4]] : [])].join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], {type: 'text/csv'}));
+  a.download = 'riverwatch_' + key + '_' + (day || 'all') + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+openStream();
+
+const pad = n => String(n).padStart(2, '0');
+const clock = (ts, sec) => { const d = new Date(ts * 1000); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + (sec ? ':' + pad(d.getSeconds()) : ''); };
+const shortDay = ts => dayText(new Date(ts * 1000));
+const isoDay = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fmt = (v, dec, unit) => v == null ? say('none yet') : v.toFixed(dec) + (unit ? ' ' + unit : '');
+const FONT = '"RWKhmer","Figtree",system-ui,sans-serif';
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let open = 'home';                                // the screen that is showing
+let offset = 0;                                   // difference between this device's clock and the PC's clock
+const nowSec = () => Date.now() / 1000 + offset;
+
+/* ---------- the three sensors ----------
+   A reading is [time, value, second value]. "i" says which of the two values a graph shows. */
+const ICON = {
+  level: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4v24M9 5h5M9 10h3M9 15h5"/><path d="M14 20c2-1.600 4-1.600 6 0s4 1.600 6 0M14 26c2-1.600 4-1.600 6 0s4 1.600 6 0"/></svg>',
+  speed: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10h22M20 4l6 6-6 6"/><path d="M4 21c2-1.700 4-1.700 6 0s4 1.700 6 0 4-1.700 6 0 4 1.700 6 0M4 27c2-1.700 4-1.700 6 0s4 1.700 6 0 4-1.700 6 0 4 1.700 6 0"/></svg>',
+  climate: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 18.500V7a3.500 3.500 0 0 0-7 0v11.500a6 6 0 1 0 7 0zM9.500 12v10"/><path d="M23.500 10s4.500 5 4.500 8.300a4.500 4.500 0 0 1-9 0C19 15 23.500 10 23.500 10z"/></svg>',
+};
+const SENSORS = {
+  level: {
+    title: say('Water level'), color: '--level',
+    about: say('Measured from the sensor down to the water. A smaller number means the water is higher.'),
+    graphs: [{i: 1, unit: 'cm', dec: 1, color: '--level', min: 10, down: true}],
+    facts: s => [[say('Highest water today'), fmt(s.v1.min, 1, 'cm')], [say('Lowest water today'), fmt(s.v1.max, 1, 'cm')], [say('Average today'), fmt(s.v1.avg, 1, 'cm')]],
+    range: s => say('Highest water ') + '<b>' + fmt(s.v1.min, 1, 'cm') + '</b>' + say(', lowest ') + '<b>' + fmt(s.v1.max, 1, 'cm') + '</b>' + say(', average ') + '<b>' + fmt(s.v1.avg, 1, 'cm') + '</b>',
+    cols: [say('Highest water'), say('Lowest water'), say('Average')], row: s => [fmt(s.v1.min, 1, 'cm'), fmt(s.v1.max, 1, 'cm'), fmt(s.v1.avg, 1, 'cm')],
+  },
+  speed: {
+    title: say('Water speed'), color: '--speed',
+    about: say('Water turns a small wheel in the sensor. The speed is worked out from the flow and the pipe size.'),
+    graphs: [{i: 1, unit: 'm/s', dec: 2, color: '--speed', min: .5}], second: {unit: 'L/min', dec: 1},
+    facts: s => [[say('Fastest today'), fmt(s.v1.max, 2, 'm/s')], [say('Average today'), fmt(s.v1.avg, 2, 'm/s')], [say('Highest flow today'), fmt(s.v2.max, 1, 'L/min')]],
+    range: s => say('Fastest ') + '<b>' + fmt(s.v1.max, 2, 'm/s') + '</b>' + say(', average ') + '<b>' + fmt(s.v1.avg, 2, 'm/s') + '</b>' + say(', highest flow ') + '<b>' + fmt(s.v2.max, 1, 'L/min') + '</b>',
+    cols: [say('Fastest'), say('Average'), say('Highest flow')], row: s => [fmt(s.v1.max, 2, 'm/s'), fmt(s.v1.avg, 2, 'm/s'), fmt(s.v2.max, 1, 'L/min')],
+  },
+  climate: {
+    title: say('Temperature & humidity'), color: '--temp',
+    about: say('At 100 % humidity the air cannot hold any more water.'),
+    graphs: [{i: 1, name: say('Temperature'), unit: '°C', dec: 1, color: '--temp', min: 3}, {i: 2, name: say('Humidity'), unit: '%', dec: 0, color: '--hum', min: 8, top: 100}],
+    second: {unit: '%', dec: 0},
+    facts: s => [[say('Temperature today'), fmt(s.v1.min, 1) + TO + fmt(s.v1.max, 1, '°C')], [say('Humidity today'), fmt(s.v2.min, 0) + TO + fmt(s.v2.max, 0, '%')]],
+    range: s => say('Temperature ') + '<b>' + fmt(s.v1.min, 1) + TO + fmt(s.v1.max, 1, '°C') + '</b>' + say(', humidity ') + '<b>' + fmt(s.v2.min, 0) + TO + fmt(s.v2.max, 0, '%') + '</b>',
+    cols: [say('Coolest'), say('Warmest'), say('Least humid'), say('Most humid')], row: s => [fmt(s.v1.min, 1, '°C'), fmt(s.v1.max, 1, '°C'), fmt(s.v2.min, 0, '%'), fmt(s.v2.max, 0, '%')],
+  },
+};
+const LIVE = '<span class="live off" data-k="live"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="3.200"/><path class="near" d="M8.800 8.800a6 6 0 0 0 0 8.400M17.200 8.800a6 6 0 0 1 0 8.400"/><path class="far" d="M5.200 5.200a11 11 0 0 0 0 15.600M20.800 5.200a11 11 0 0 1 0 15.600"/></svg><b>' + say('Offline') + '</b></span>';
+const numbers = S => '<div class="pair"><div class="num"><span data-k="v1">--</span><small>' + S.graphs[0].unit + '</small></div>' +
+  (S.second ? '<div class="num second"><span data-k="v2">--</span><small>' + S.second.unit + '</small></div>' : '') + '</div><p class="state" data-k="state">' + say('Connecting') + '</p>';
+
+/* ---------- one sensor: numbers, graph, daily summary ---------- */
+function makeSensor(key){
+  const S = SENSORS[key], root = $('view-' + key), many = S.graphs.length > 1;
+  root.style.setProperty('--c', 'var(' + S.color + ')');
+  const opt = (attr, list, on) => list.map(([v, t]) => '<button data-' + attr + '="' + v + '"' + (v === on ? ' class="on"' : '') + '>' + t + '</button>').join('');
+  root.innerHTML = '<div class="hero' + (key === 'speed' ? ' wet' : '') + '"><canvas data-k="scene" aria-hidden="true"></canvas><div class="now"><div class="title">' + ICON[key] + '<h2>' + S.title + '</h2></div><div>' + numbers(S).replace('<p class="state"', '<div class="line">' + LIVE + '<p class="state"') + '</div></div></div></div>' +
+    '<div class="sensor"><div><p class="about">' + S.about + '</p><dl></dl></div><div>' +
+    '<div class="ranges">' + opt('r', [['live', say('Live')], ['1h', say('1 hour')], ['6h', say('6 hours')], ['24h', say('24 hours')], ['7d', say('7 days')], ['30d', say('30 days')]], 'live') + '<input type="date" aria-label="' + say('Show one day') + '"></div>' +
+    S.graphs.map(g => '<div class="plot' + (many ? ' half' : '') + '">' + (g.name ? '<h3>' + g.name + '</h3>' : '') + '<canvas></canvas><div class="tip"></div></div>').join('') +
+    '<div class="under"><span data-k="range"></span><span class="wins">' + say('Show the last') + opt('w', [['120', say('2 min')], ['300', say('5 min')], ['900', say('15 min')]], '300') + '</span></div></div></div>' +
+    '<div class="days"><h3>' + say('Daily summary') + '</h3><p>' + say('Choose a day to see its graph.') + '</p><div class="scroll"><table><thead><tr><th>' + say('Day') + '</th>' + S.cols.map(c => '<th>' + c + '</th>').join('') + '<th>' + say('Readings') + '</th></tr></thead><tbody></tbody></table></div></div>';
+
+  const q = s => root.querySelector(s), all = s => [...root.querySelectorAll(s)];
+  const canv = all('.plot canvas'), tips = all('.tip'), date = q('input'), body = q('tbody'), rangeText = q('[data-k=range]');
+  let range = 'live', day = null, secs = 300, data = [], start = 0, hist = null, stats = null, job = 0, busy = false, loaded = false, at = null;
+
+  function bounds(){
+    const now = nowSec();
+    if (range !== 'live') return hist ? [hist.t0, hist.t1] : [now - 3600, now];
+    return [Math.max(now - secs, Math.min(data.length ? data[0][0] : now, now - 60)), now];
+  }
+  function liveStats(){
+    const one = i => { let a = null, b = null, n = 0, sum = 0; for (const p of data) if (p[i] != null){ if (a == null || p[i] < a) a = p[i]; if (b == null || p[i] > b) b = p[i]; sum += p[i]; n++; } return {min: a, max: b, avg: n ? sum / n : null}; };
+    return {count: data.length, v1: one(1), v2: one(2)};
+  }
+  function words(){
+    rangeText.innerHTML = stats && stats.count ? S.range(stats) : loaded ? say('No readings in this time.') : say('Loading');
+    q('.wins').hidden = range !== 'live';
+  }
+  async function load(){
+    if (busy) return;
+    busy = true;
+    const my = job;
+    try{
+      if (range === 'live'){
+        const after = data.length ? data[data.length - 1][0] : 0;
+        const j = await getJSON('/api/device/live?device=' + key + '&seconds=' + secs + '&after=' + after);
+        if (my === job){
+          if (j.session_start !== start){ start = j.session_start; data = data.filter(p => p[0] >= start); }
+          data = data.concat(j.points.filter(p => p[0] > after)).filter(p => p[0] >= j.now - secs);
+          stats = liveStats(); loaded = true; words();
+        }
+      } else {
+        const j = await getJSON('/api/device/history?device=' + key + '&' + (day ? 'date=' + day : 'range=' + range));
+        if (my === job && !j.error){ data = j.points; hist = j; stats = j.stats; loaded = true; words(); }
+      }
+    }catch(e){}
+    busy = false;
+    if (my !== job) load(); else draw();
+  }
+  function facts(v){ q('dl').innerHTML = S.facts(v).map(f => '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>').join(''); }
+  async function days(){
+    try{
+      const j = await getJSON('/api/device/days?device=' + key), now = isoDay();
+      body.innerHTML = j.days.map(d => '<tr data-d="' + d.date + '"><td><button>' + (d.date === now ? say('Today') : dayText(new Date(d.date + 'T12:00'), true)) + '</button></td>' +
+        S.row(d).map(v => '<td>' + v + '</td>').join('') + '<td>' + d.count.toLocaleString('en-US') + '</td></tr>').join('') || '<tr><td colspan="9">' + say('No saved readings yet.') + '</td></tr>';
+      all('tr[data-d] button').forEach(b => b.onclick = () => { pick(null, b.closest('tr').dataset.d); toTop(); });
+      mark();
+    }catch(e){}
+  }
+  function mark(){
+    all('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === range));
+    all('[data-w]').forEach(b => b.classList.toggle('on', +b.dataset.w === secs));
+    all('tr[data-d]').forEach(r => r.classList.toggle('on', r.dataset.d === day));
+    date.value = day || ''; date.max = isoDay();
+  }
+  function pick(r, d){ range = r || 'day'; day = d || null; job++; data = []; stats = hist = null; loaded = false; leave(); mark(); words(); draw(); load(); }
+  all('[data-r]').forEach(b => b.onclick = () => pick(b.dataset.r));
+  all('[data-w]').forEach(b => b.onclick = () => { secs = +b.dataset.w; pick('live'); });
+  date.onchange = () => { if (date.value) pick(null, date.value); };
+
+  const LEFT = 58, RIGHT = 10, TOP = 12, BOTTOM = 34;
+  function draw(){ if (!root.hidden) S.graphs.forEach((g, k) => drawGraph(canv[k], g)); }
+  function drawGraph(c, g){
+    const dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    if (!w) return;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)){ c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+    const [t0, t1] = bounds(), pw = w - LEFT - RIGHT, ph = h - TOP - BOTTOM, col = css(g.color);
+    const pts = data.filter(p => p[g.i] != null && p[0] >= t0 && p[0] <= t1 + 1);
+    x.font = '13px "RWKhmer","Figtree",system-ui,sans-serif'; x.textBaseline = 'middle'; x.fillStyle = css('--muted');
+    if (!pts.length){ x.textAlign = 'center'; x.fillText(loaded ? range === 'live' ? say('Waiting for the sensor') : say('No readings in this time') : say('Loading'), w / 2, h / 2); return; }
+
+    let lo = Infinity, hi = -Infinity;
+    for (const p of pts){ if (p[g.i] < lo) lo = p[g.i]; if (p[g.i] > hi) hi = p[g.i]; }
+    const room = Math.max(g.min, (hi - lo) * 1.2), positive = lo >= 0;
+    lo = (lo + hi - room) / 2; hi = lo + room;
+    if (positive && lo < 0){ hi -= lo; lo = 0; }
+    if (g.top && hi > g.top){ lo = Math.max(0, lo - hi + g.top); hi = g.top; }
+    const unit = 10 ** Math.floor(Math.log10((hi - lo) / 3)), step = [1, 2, 5, 10].map(m => m * unit).find(s => (hi - lo) / s <= 5);   // round numbers on the scale
+    lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
+    const X = t => LEFT + (t - t0) / (t1 - t0) * pw, Y = v => TOP + ph * (g.down ? (v - lo) / (hi - lo) : 1 - (v - lo) / (hi - lo));
+
+    x.strokeStyle = css('--line'); x.lineWidth = 1; x.textAlign = 'right';
+    const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    for (let k = 0, n = Math.round((hi - lo) / step); k <= n; k++){
+      const v = lo + k * step, y = Math.round(Y(v)) + .5;
+      x.beginPath(); x.moveTo(LEFT, y); x.lineTo(w - RIGHT, y); x.stroke(); x.fillText(v.toFixed(dec), LEFT - 14, y);
+    }
+    const STEPS = [10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400, 172800, 432000];
+    const ts = STEPS.find(s => (t1 - t0) / s <= Math.max(2, pw / 150)) || 864000, zone = -new Date().getTimezoneOffset() * 60;
+    x.textAlign = 'center';
+    for (let t = Math.ceil((t0 + zone) / ts) * ts - zone; t <= t1; t += ts){
+      const px = X(t); if (px < LEFT + 16 || px > w - 34) continue;
+      x.fillText(ts >= 86400 ? shortDay(t) : clock(t, ts < 60), px, h - 12);
+    }
+
+    const gap = range === 'live' ? 40 : Math.max(60, hist.bucket * 3), runs = [];       // break the line where readings are missing
+    pts.forEach((p, k) => { if (!k || p[0] - pts[k - 1][0] > gap) runs.push([]); runs[runs.length - 1].push(p); });
+    x.strokeStyle = x.fillStyle = col; x.lineWidth = 2; x.lineJoin = x.lineCap = 'round';
+    for (let run of runs){
+      if (run.length === 1){ x.beginPath(); x.arc(X(run[0][0]), Y(run[0][g.i]), 3, 0, 7); x.fill(); continue; }
+      const per = Math.ceil(run.length / (pw * .75));                                    // very many readings: keep the highest and lowest of each small group
+      if (per > 2){ const out = []; for (let k = 0; k < run.length; k += per){ const part = run.slice(k, k + per).sort((a, b) => a[g.i] - b[g.i]); out.push(...[part[0], part[part.length - 1]].sort((a, b) => a[0] - b[0])); } run = out; }
+      const line = () => { x.beginPath(); run.forEach((p, k) => x[k ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[g.i]))); };
+      line(); x.lineTo(X(run[run.length - 1][0]), TOP + ph); x.lineTo(X(run[0][0]), TOP + ph); x.globalAlpha = .1; x.fill(); x.globalAlpha = 1;
+      line(); x.stroke();
+    }
+    const dot = at == null ? range === 'live' && pts[pts.length - 1] : pts.find(p => p[0] === at);
+    if (dot){
+      if (at != null){ x.strokeStyle = css('--muted'); x.lineWidth = 1; x.beginPath(); x.moveTo(X(dot[0]), TOP); x.lineTo(X(dot[0]), TOP + ph); x.stroke(); }
+      x.fillStyle = col; x.strokeStyle = css('--bg'); x.lineWidth = 3; x.beginPath(); x.arc(X(dot[0]), Y(dot[g.i]), 5, 0, 7); x.fill(); x.stroke();
+    }
+  }
+  function leave(){ at = null; tips.forEach(t => t.style.display = 'none'); }
+  canv.forEach((c, k) => {
+    const move = ev => {
+      const r = c.getBoundingClientRect(), [t0, t1] = bounds(), g = S.graphs[k];
+      const t = t0 + ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left - LEFT) / (r.width - LEFT - RIGHT) * (t1 - t0);
+      let best = null;
+      for (const p of data) if (p[0] >= t0 && p[g.i] != null && (!best || Math.abs(p[0] - t) < Math.abs(best[0] - t))) best = p;
+      leave(); if (!best) return;
+      at = best[0];
+      const tip = tips[k];
+      tip.innerHTML = '<b>' + fmt(best[g.i], g.dec, g.unit) + '</b>' + (key === 'speed' && best[2] != null ? '<br>' + fmt(best[2], 1, 'L/min') : '') + '<br>' + (range === 'live' ? '' : shortDay(at) + ', ') + clock(at, range === 'live');
+      tip.style.display = 'block';
+      const px = LEFT + (at - t0) / (t1 - t0) * (r.width - LEFT - RIGHT);
+      tip.style.left = (px + tip.offsetWidth + 24 > r.width ? px - tip.offsetWidth - 16 : px + 16) + 'px';
+      tip.style.top = c.offsetTop + 14 + 'px';
+      draw();
+    };
+    c.addEventListener('mousemove', move); c.addEventListener('touchmove', move, {passive: true});
+    for (const e of ['mouseleave', 'touchend']) c.addEventListener(e, () => { leave(); draw(); });
+  });
+  words();
+  return {load, days, draw, facts, isLive: () => range === 'live', follows: () => range !== 'day' || day === isoDay()};
+}
+const sensors = {};
+for (const k in SENSORS) sensors[k] = makeSensor(k);
+
+/* ---------- overview ---------- */
+$('readings').innerHTML = Object.entries(SENSORS).map(([k, S]) => '<button class="reading" data-go="' + k + '" style="--c:var(' + S.color + ')"><canvas class="mini" aria-hidden="true"></canvas><span class="what"><span class="name"><span>' + S.title + '</span></span>' + (numbers(S) + '</div>').replace('<p class="state"', '<div class="line">' + LIVE + '<p class="state"').replace(/<(\/?)(div|p)(?=[ >])/g, '<$1span') + '<span class="today" data-k="today"></span></span></button>').join('');
+document.querySelectorAll('.reading .pair').forEach(e => e.style.display = 'flex');
+document.querySelectorAll('.reading .num').forEach(e => e.style.display = 'block');
+document.querySelectorAll('.reading').forEach(b => b.onclick = () => show(b.dataset.go));
+
+function paper(c){                                 // a sharp canvas in the size it has on the page
+  const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+  if (!w) return null;
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)){ c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  return [x, w, h];
+}
+
+/* ---------- the pictures ---------- */
+const live = {on: {}, dist: null, levelOn: false, speed: 0, flowing: false, temp: null, hum: null, scale: 120};
+const saved = {};                                  // how many readings are saved of each sensor
+const todays = {};                                 // today's highest and lowest of each sensor
+const river = {y: null, run: 0, last: 0, spin: 0, temp: 0, hum: 0, pull: 0};
+const wave = (i, ms, k) => CALM ? 0 : Math.sin(i / 90 + ms / 1500 * k) * 2.2 + Math.sin(i / 37 - ms / 1900) * 1.2;
+const ease = (key, to, dt) => river[key] = CALM || river[key] == null ? to : river[key] + (to - river[key]) * Math.min(1, dt * 4);
+function wavy(x, w, h, f, color, alpha){
+  x.globalAlpha = alpha; x.fillStyle = css(color); x.beginPath(); x.moveTo(0, h);
+  for (let i = 0; i <= w + 8; i += 8) x.lineTo(i, f(i));
+  x.lineTo(w + 8, h); x.fill(); x.globalAlpha = 1;
+}
+function streaks(x, w, top, bottom, n, big, from = 0){       // white lines that move as fast as the water
+  x.strokeStyle = '#fff'; x.lineWidth = 2; x.lineCap = 'round'; x.globalAlpha = live.flowing ? .38 : .13;
+  for (let i = 0; i < n; i++){
+    const len = (26 + i * 37 % 60) * big, sy = top + (i * .618 + .2) % 1 * Math.max(0, bottom - top), sx = (i * .7549 % 1 * (w + 300) + river.run * (.7 + i % 5 * .12)) % (w + 300) - 150;
+    if (from) x.globalAlpha = (live.flowing ? .38 : .13) * Math.max(0, Math.min(1, (sx - from * w) / (w * .1)));      // nothing behind the text
+    x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + len, sy); x.stroke();
+  }
+  x.globalAlpha = 1;
+}
+function board(x, left, width, yOf, scale, limit, font){    // the measuring board
+  x.fillStyle = css('--plate'); x.fillRect(left, yOf(0) - 10, width, limit - yOf(0) + 20);
+  x.fillStyle = css('--ink'); x.font = font + 'px ' + FONT; x.textBaseline = 'middle'; x.textAlign = 'left';
+  const every = scale > 160 ? 40 : 20;
+  for (let cm = 0; cm <= scale; cm += every / 4){
+    const big = cm % every === 0;
+    x.fillRect(left, yOf(cm) - .75, width * (big ? .33 : .18), 1.5);
+    if (big && yOf(cm) < limit - 6) x.fillText(cm, left + width * .43, yOf(cm) + 1);
+  }
+}
+function waves(x, cx, cy, from, reach, angle, half, color, ms, period){        // three soft waves going out from a sensor
+  x.strokeStyle = css(color); x.lineWidth = 2; x.lineCap = 'round';
+  for (let k = 0; k < 3; k++){ const f = (ms / period + k / 3) % 1; x.globalAlpha = .6 * (1 - f) * Math.min(1, f * 6); x.beginPath(); x.arc(cx, cy, from + f * reach, angle - half, angle + half); x.stroke(); }
+  x.globalAlpha = 1;
+}
+function waterY(yOf, dt){ return yOf(ease('y', live.dist == null ? live.scale * .7 : Math.min(live.scale, live.dist), dt)); }
+
+/* water level: the board close up, the sound pulses of the sensor, today's highest and lowest water */
+function drawLevel(x, w, h, ms, dt){
+  const small = w < 700, deck = 26, zero = deck + 46, bed = h - 22, yOf = cm => zero + cm / live.scale * (bed - zero), y = waterY(yOf, dt);
+  x.fillStyle = css('--sky'); x.fillRect(0, 0, w, h);
+  wavy(x, w, h, i => h * .5 - Math.sin(i / w * 5 + .6) * h * .08 - Math.sin(i / w * 13) * h * .02, '--hill', 1);
+  const bw = small ? 48 : 58, bx = w - bw - (small ? 18 : w * .05), mx = small ? w * .22 : w * .62;
+  board(x, bx, bw, yOf, live.scale, bed, small ? 13 : 15);
+  wavy(x, w, h, i => y + wave(i, ms, 1), '--river', .86);
+  wavy(x, w, h, i => y + (h - y) * .5 + wave(i, ms, .6) * 2, '--deep', .55);
+  streaks(x, w, y + 18, bed - 12, 18, 1, small ? 0 : .34);
+  wavy(x, w, h, i => bed + Math.sin(i / 61) * 5 + Math.sin(i / 23) * 2, '--bed', 1);
+  x.fillStyle = css('--deck'); x.fillRect(0, deck - 8, w, 8); x.fillRect(mx - 3, deck, 6, 20); x.beginPath(); x.roundRect(mx - 25, deck + 18, 50, 27, 7); x.fill();
+  if (live.levelOn){
+    x.save(); x.beginPath(); x.rect(0, zero, w, Math.max(0, y - zero)); x.clip();
+    x.strokeStyle = css('--level'); x.lineWidth = 2;
+    for (let k = 0; k < 3; k++){ const f = CALM ? (k + 1) / 4 : (ms / 2600 + k / 3) % 1, rad = 14 + f * Math.max(60, y - zero); x.globalAlpha = .75 * (1 - f); x.beginPath(); x.arc(mx, zero - 8, rad, Math.PI * .28, Math.PI * .72); x.stroke(); }
+    x.restore(); x.globalAlpha = 1;
+  }
+  const T = todays.level; if (!T || !T.count) return;
+  x.font = '15px "RWKhmer","Figtree",system-ui,sans-serif'; x.textAlign = 'right';
+  let before = -99;
+  for (const [v, name] of [[T.v1.min, say('Highest today')], [T.v1.max, say('Lowest today')]]){
+    if (v > live.scale) continue;
+    const my = yOf(v); if (Math.abs(my - before) < 22) continue; before = my;
+    x.fillStyle = css('--brass'); x.beginPath(); x.moveTo(bx - 2, my); x.lineTo(bx - 16, my - 8); x.lineTo(bx - 16, my + 8); x.fill();
+    x.fillStyle = my > y - 6 ? '#fff' : css('--text'); x.fillText(name, bx - 26, my);
+  }
+}
+
+/* water speed: a current meter under the water. Its propeller turns with the real speed. */
+function drawSpeed(x, w, h, ms, dt){
+  const small = w < 700, bed = h - 34, mx = small ? w * .5 : w * .72, my = h * .5, k = Math.max(.66, Math.min(1.1, h / 400));
+  x.fillStyle = css('--abyss'); x.fillRect(0, 0, w, h);
+  wavy(x, w, h, i => h * .58 + wave(i, ms, .4) * 4, '--abyss2', 1);
+  x.fillStyle = css('--river'); x.beginPath(); x.moveTo(0, 0); for (let i = 0; i <= w + 8; i += 8) x.lineTo(i, 16 + wave(i, ms, 1) * 1.6); x.lineTo(w + 8, 0); x.fill();
+  streaks(x, w, 48, bed - 24, small ? 12 : 34, 1.7, small ? 0 : .4);
+  const lean = live.flowing ? Math.min(1, .25 + live.speed * .35) : 0;                    // plants bend with the water
+  x.strokeStyle = '#7fb5a3'; x.lineCap = 'round'; x.globalAlpha = .5;
+  for (let i = 0; i < (small ? 12 : 34); i++){
+    const gx = small ? (i * .618 % 1) * w : w * (.42 + (i * .618 % 1) * .58), tall = (34 + i * 29 % 46) * k, sway = CALM ? 0 : Math.sin(ms / (live.flowing ? 420 : 1400) + i) * 5;
+    x.lineWidth = 2 + i % 3; x.beginPath(); x.moveTo(gx, bed + 8); x.quadraticCurveTo(gx + sway, bed - tall * .6, gx + lean * tall * .95 + sway, bed - tall * (1 - lean * .4)); x.stroke();
+  }
+  x.globalAlpha = 1;
+  wavy(x, w, h, i => bed + Math.sin(i / 71) * 6 + Math.sin(i / 27) * 2, '--bed', 1);
+
+  const on = live.on.speed && !CALM, idle = on ? ms : 0, pull = ease('pull', live.flowing ? Math.min(1, .15 + live.speed * .3) : 0, dt * .4);
+  const bx = mx + pull * (small ? 22 : 58) + Math.sin(idle / 1700) * 5, by = my + Math.sin(idle / 1150) * 4 - pull * 8, tilt = Math.sin(idle / 1500 + 1) * .022 - pull * .05;
+  if (on) for (let i = 0; i < 12; i++){                                                    // specks that always float in the water
+    const f = (ms / 16000 + i * .618) % 1, sx = small ? f * w : w * (.44 + f * .56), sy = 50 + (i * .37 % 1) * (bed - 90) + Math.sin(ms / 1400 + i * 2) * 7;
+    x.globalAlpha = .32 * Math.sin(f * Math.PI); x.fillStyle = '#fff'; x.beginPath(); x.arc(sx, sy, 1.6 + i % 3 * .7, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1; x.strokeStyle = css('--plate'); x.lineWidth = 3 * k; x.beginPath(); x.moveTo(mx + 18 * k, 0); x.quadraticCurveTo(mx + 18 * k, by * .55, bx + 18 * k, by - 26 * k); x.stroke();      // cable
+  if (on) waves(x, bx + 18 * k, by - 30 * k, 12 * k, 52 * k, -Math.PI / 2, .75, '--plate', ms, 2600);                       // it is sending its data
+  x.save(); x.translate(bx, by); x.rotate(tilt); x.scale(k, k);
+  if (live.flowing && !CALM){                                                              // the water turns behind the propeller
+    x.strokeStyle = '#fff'; x.lineWidth = 2; x.lineCap = 'round';
+    { const side = 0; x.beginPath(); for (let i = 0; i <= 30; i++){ const px = 172 + i * 6; x[i ? 'lineTo' : 'moveTo'](px, Math.sin(i * .42 - river.spin * 1.1 + side) * (18 - i * .55)); } x.globalAlpha = .1 + pull * .2; x.stroke(); }
+    x.globalAlpha = 1;
+  }
+  if (live.flowing && !CALM) for (let i = 0; i < 9; i++){ const f = (ms / 1500 * (.6 + Math.min(2, live.speed) * .4) + i / 9) % 1; x.globalAlpha = .55 * (1 - f); x.fillStyle = '#fff'; x.beginPath(); x.arc(165 + f * 210, Math.sin(i * 5) * 22 - f * 34, 2.5 + i % 3 * 1.5, 0, 7); x.fill(); }
+  x.globalAlpha = 1; x.fillStyle = css('--brass');
+  x.beginPath(); x.moveTo(98, -8); x.lineTo(156, -50); x.lineTo(172, -50); x.lineTo(152, 0); x.lineTo(172, 50); x.lineTo(156, 50); x.lineTo(98, 8); x.fill();    // tail
+  x.beginPath(); x.moveTo(-74, -17); x.quadraticCurveTo(-20, -34, 46, -26); x.quadraticCurveTo(112, -16, 152, -4); x.lineTo(152, 4); x.quadraticCurveTo(112, 16, 46, 26); x.quadraticCurveTo(-20, 34, -74, 17); x.fill();   // body
+  x.fillStyle = css('--ink'); x.globalAlpha = .28; x.beginPath(); x.roundRect(-24, -27, 13, 54, 3); x.fill(); x.globalAlpha = 1;
+  x.beginPath(); x.roundRect(6, -36, 24, 14, 4); x.fillStyle = css('--plate'); x.fill();
+  x.fillStyle = on ? '#4fae8d' : css('--deck'); x.globalAlpha = on ? .45 + .55 * Math.abs(Math.sin(ms / 900)) : 1; x.beginPath(); x.arc(18, -29, 3.6, 0, 7); x.fill(); x.globalAlpha = 1;      // the small light
+  const rock = live.flowing ? 0 : Math.sin(idle / 1300) * .16;                              // no flow: it only rocks a little
+  const blades = [0, 1, 2].map(i => river.spin + rock + .5 + i * Math.PI * 2 / 3).sort((a, b) => Math.sin(a) - Math.sin(b));                   // seen from the side
+  for (const a of blades){
+    const tip = Math.cos(a) * 82, near = Math.sin(a);
+    x.fillStyle = css('--plate'); x.globalAlpha = .72 + near * .28;
+    x.beginPath(); x.moveTo(-84, tip * .08 - 6); x.quadraticCurveTo(-104 - near * 12, tip * .55, -90 - near * 14, tip); x.quadraticCurveTo(-74 - near * 8, tip * .55, -78, tip * .08 + 6); x.fill();
+  }
+  x.globalAlpha = 1; x.fillStyle = css('--deck'); x.beginPath(); x.moveTo(-74, -17); x.lineTo(-92, -15); x.quadraticCurveTo(-122, 0, -92, 15); x.lineTo(-74, 17); x.fill();
+  x.restore();
+}
+
+/* temperature and humidity: a thermometer and a humidity dial on a post by the river */
+function drawClimate(x, w, h, ms, dt){
+  const small = w < 700, t = ease('temp', live.temp == null ? 0 : live.temp, dt), u = ease('hum', live.hum == null ? 0 : live.hum, dt), shore = h * .84;
+  x.fillStyle = css('--sky'); x.fillRect(0, 0, w, h);
+  const hour = new Date().getHours() + new Date().getMinutes() / 60, sun = hour >= 6 && hour < 18, f = sun ? (hour - 6) / 12 : ((hour + 6) % 24) / 12;      // sun by day, moon by night
+  x.fillStyle = css(sun ? '--brass' : '--plate'); x.globalAlpha = sun ? .8 : .6; x.beginPath(); x.arc(w * (small ? .48 : .535), h * .36 - Math.sin(f * Math.PI) * h * .2, h * .065, 0, 7); x.fill(); x.globalAlpha = 1;
+  wavy(x, w, h, i => h * .6 - Math.sin(i / w * 5 + .6) * h * .09 - Math.sin(i / w * 13) * h * .025, '--hill', 1);
+  wavy(x, w, h, i => shore + wave(i, ms, 1), '--river', 1);
+  for (let k = 0; k < 4; k++){                                                            // mist: more when the air is more humid
+    const my = h * (.62 + k * .065), drift = CALM ? 0 : Math.sin(ms / 9000 + k * 2) * 60;
+    x.globalAlpha = Math.max(0, (u - 35) / 65) * (document.documentElement.dataset.theme === 'dark' ? .09 : .2); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(w * (.2 + k * .22) + drift, my, w * .24, h * .028, 0, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  const top = h * .13, tall = h * .62, tw = Math.max(76, h * .23), rad = h * .185, tx = small ? w * .26 : w * .64, dx = small ? w * .7 : w * .83, dy = top + tall * .5;
+  const on = live.on.climate && !CALM, quiver = on ? Math.sin(ms / 310) * .5 + Math.sin(ms / 170 + 1) * .3 : 0;
+  if (on){
+    waves(x, tx, top + tall * .5, tw * .62, h * .24, Math.PI, .5, '--temp', ms, Math.max(1300, 4200 - t * 70));              // heat: quicker when it is warmer
+    waves(x, dx, dy, rad + 18, h * .2, 0, .5, '--hum', ms, 3200);
+    const n = Math.round(u / 7); x.fillStyle = css('--river');                              // water going up into the air: more when it is more humid
+    for (let i = 0; i < n; i++){
+      const g = (ms / (4200 + i % 4 * 600) + i * .618) % 1, ux = dx + ((i * .37 % 1) - .5) * rad * 3.4 + Math.sin(ms / 800 + i) * 4, uy = shore - g * (shore - dy) * 1.05, d = h * .0095 * (1 + i % 3 * .3);
+      x.globalAlpha = .85 * Math.sin(g * Math.PI); x.beginPath(); x.moveTo(ux, uy - d * 2.2); x.quadraticCurveTo(ux + d * 1.6, uy, ux, uy + d); x.quadraticCurveTo(ux - d * 1.6, uy, ux, uy - d * 2.2); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  x.fillStyle = css('--deck'); for (const p of [tx, dx]) x.fillRect(p - 6, dy, 12, h - dy); x.fillRect(tx, top + tall * .46, dx - tx, 10);
+  x.fillStyle = css('--plate'); x.beginPath(); x.roundRect(tx - tw / 2, top, tw, tall, 12); x.fill();
+  const b0 = top + tall - 46, b1 = top + 24, yOf = v => b0 - Math.max(0, Math.min(50, v)) / 50 * (b0 - b1), px = tx - tw * .2;                // 0 to 50 degrees
+  x.fillStyle = css('--ink'); x.font = '13px ' + FONT; x.textBaseline = 'middle'; x.textAlign = 'left';
+  for (let v = 0; v <= 50; v += 5){ const big = v % 10 === 0; x.fillRect(px + 14, yOf(v) - 1, big ? 13 : 7, 2); if (big) x.fillText(v, px + 32, yOf(v) + 1); }
+  x.strokeStyle = '#dcded4'; x.lineCap = 'round'; x.lineWidth = 14; x.beginPath(); x.moveTo(px, b1 - 4); x.lineTo(px, b0 + 18); x.stroke();
+  x.strokeStyle = x.fillStyle = '#c9774a'; x.lineWidth = 8; x.beginPath(); x.moveTo(px, live.temp == null ? b0 + 18 : yOf(t)); x.lineTo(px, b0 + 18); x.stroke(); x.beginPath(); x.arc(px, b0 + 21, 14 + (on ? Math.sin(ms / 650) * 1.1 : 0), 0, 7); x.fill();
+  if (on && live.temp != null){                                                            // light running up the red column
+    x.fillStyle = '#fff';
+    for (let i = 0; i < 3; i++){ const g = (ms / Math.max(1100, 3400 - t * 50) + i / 3) % 1; x.globalAlpha = .6 * Math.sin(g * Math.PI); x.beginPath(); x.arc(px, b0 + 16 - g * Math.max(0, b0 + 14 - yOf(t)), 2, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+  }
+  const A = v => Math.PI * (.75 + 1.5 * v / 100);                                          // 0 to 100 %
+  x.fillStyle = css('--plate'); x.beginPath(); x.arc(dx, dy, rad + 14, 0, 7); x.fill();
+  x.lineCap = 'butt'; x.lineWidth = rad * .13; x.strokeStyle = '#dfe3dd'; x.beginPath(); x.arc(dx, dy, rad - 2, A(0), A(100)); x.stroke();
+  if (live.hum != null){ x.strokeStyle = '#5f9dbb'; x.beginPath(); x.arc(dx, dy, rad - 2, A(0), A(Math.max(.5, u))); x.stroke(); }
+  if (on && live.hum != null){ const g = ms / 2600 % 1.25; if (g < 1){ x.strokeStyle = '#fff'; x.globalAlpha = .5 * Math.sin(g * Math.PI); x.beginPath(); x.arc(dx, dy, rad - 2, A(Math.max(0, g * u - 5)), A(Math.min(u, g * u + 5))); x.stroke(); x.globalAlpha = 1; } }      // light running to the needle
+  x.fillStyle = css('--ink'); x.textAlign = 'center';
+  for (let v = 0; v <= 100; v += 20) x.fillText(v, dx + Math.cos(A(v)) * rad * .7, dy + Math.sin(A(v)) * rad * .7 + 1);
+  if (live.hum != null){ x.strokeStyle = css('--ink'); x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(dx - Math.cos(A(u + quiver)) * 12, dy - Math.sin(A(u + quiver)) * 12); x.lineTo(dx + Math.cos(A(u + quiver)) * rad * .52, dy + Math.sin(A(u + quiver)) * rad * .52); x.stroke(); }
+  x.beginPath(); x.arc(dx, dy, 6, 0, 7); x.fill(); x.font = '12px "RWKhmer","Figtree",system-ui,sans-serif'; x.fillText(say('% humidity'), dx, dy + rad * .82);
+}
+
+/* overview: a small round window for each sensor */
+const MINI = {
+  level(x, R, ms, dt, on){                         // the water stands as high as in the river, a float rides on it
+    const full = live.dist == null ? .4 : Math.max(.08, Math.min(.9, 1 - live.dist / live.scale)), y = R * (1 - 2 * full), t = on && !CALM ? ms : 0;
+    const top = (i, k, p) => y + Math.sin(i / (R * .34) + t / 620 * k + p) * R * .055;
+    const water = (k, p, color, a) => { x.globalAlpha = a; x.fillStyle = css(color); x.beginPath(); x.moveTo(-R, R); for (let i = -R; i <= R + 4; i += 4) x.lineTo(i, top(i, k, p)); x.lineTo(R, R); x.fill(); x.globalAlpha = 1; };
+    water(-.8, 2, '--river', .5);
+    x.save(); x.translate(0, top(0, 1, 0)); x.rotate(Math.cos(t / 620) * .16);             // the float
+    x.fillStyle = css('--plate'); x.fillRect(-2, -R * .5, 4, R * .4); x.fillStyle = css('--brass'); x.beginPath(); x.moveTo(2, -R * .5); x.lineTo(R * .26, -R * .4); x.lineTo(2, -R * .3); x.fill();
+    x.beginPath(); x.arc(0, 0, R * .2, 0, 7); x.fill(); x.fillStyle = css('--plate'); x.fillRect(-R * .2, -R * .035, R * .4, R * .07); x.restore();
+    water(1, 0, '--river', .9);
+  },
+  speed(x, R, ms, dt, on){                         // a fan under the water, turning with the real speed
+    const t = CALM ? 0 : ms;
+    x.fillStyle = css('--abyss'); x.fillRect(-R, -R, 2 * R, 2 * R);
+    for (let i = 0; i < 7; i++){ const f = (t / 5200 + i * .37) % 1; x.globalAlpha = .4 * Math.sin(f * Math.PI); x.fillStyle = '#fff'; x.beginPath(); x.arc(Math.sin(i * 2.4) * R * .78 + Math.sin(t / 900 + i) * 3, R - f * 2 * R, 2 + i % 3 * 1.3, 0, 7); x.fill(); }
+    x.globalAlpha = 1; x.strokeStyle = css('--river'); x.lineWidth = R * .05; x.beginPath(); x.arc(0, 0, R * .8, 0, 7); x.stroke();
+    x.save(); x.rotate(river.spin);
+    for (let i = 0; i < 4; i++){
+      x.rotate(Math.PI / 2); x.fillStyle = css('--brass');
+      x.beginPath(); x.moveTo(-R * .07, -R * .1); x.bezierCurveTo(-R * .42, -R * .34, -R * .34, -R * .72, R * .02, -R * .7); x.bezierCurveTo(R * .2, -R * .66, R * .02, -R * .36, R * .09, -R * .1); x.fill();
+      x.fillStyle = css('--ink'); x.globalAlpha = .14; x.beginPath(); x.moveTo(R * .02, -R * .7); x.bezierCurveTo(R * .2, -R * .66, R * .02, -R * .36, R * .09, -R * .1); x.bezierCurveTo(-R * .06, -R * .3, -R * .02, -R * .5, R * .02, -R * .7); x.fill(); x.globalAlpha = 1;
+    }
+    x.restore(); x.fillStyle = css('--plate'); x.beginPath(); x.arc(0, 0, R * .17, 0, 7); x.fill(); x.fillStyle = css('--ink'); x.beginPath(); x.arc(0, 0, R * .055, 0, 7); x.fill();
+  },
+  climate(x, R, ms, dt, on){                       // warm light behind a thermometer; more drops when the air is more humid
+    const t = on && !CALM ? ms : 0, warm = ease('temp', live.temp == null ? 0 : live.temp, dt), part = Math.max(.04, Math.min(1, warm / 50));
+    x.fillStyle = css('--temp');
+    for (let k = 0; k < 3; k++){ const f = (t / 4200 + k / 3) % 1; x.globalAlpha = .26 * (1 - f); x.beginPath(); x.arc(-R * .24, R * .42, R * (.2 + f * 1.05), 0, 7); x.fill(); }
+    const n = Math.round((live.hum || 0) / 12);
+    x.fillStyle = css('--river');
+    for (let i = 0; i < n; i++){
+      const f = (t / (3000 + i % 3 * 500) + i * .618) % 1, dx = R * (.22 + (i * .37 % 1) * .6), dy = -R * 1.1 + f * R * 2.2, d = R * (.075 + i % 2 * .025);
+      x.globalAlpha = .9; x.beginPath(); x.moveTo(dx, dy - d * 2); x.quadraticCurveTo(dx + d * 1.5, dy, dx, dy + d); x.quadraticCurveTo(dx - d * 1.5, dy, dx, dy - d * 2); x.fill();
+    }
+    x.globalAlpha = 1; x.lineCap = 'round';
+    const line = (w, color, y) => { x.strokeStyle = css(color); x.lineWidth = w; x.beginPath(); x.moveTo(-R * .24, y); x.lineTo(-R * .24, R * .42); x.stroke(); };
+    line(R * .3, '--plate', -R * .6); x.fillStyle = css('--plate'); x.beginPath(); x.arc(-R * .24, R * .46, R * .26, 0, 7); x.fill();
+    const beat = 1 + Math.sin(t / 700) * .05;
+    x.fillStyle = '#c9774a'; x.beginPath(); x.arc(-R * .24, R * .46, R * .175 * beat, 0, 7); x.fill();
+    x.strokeStyle = '#c9774a'; x.lineWidth = R * .12; x.beginPath(); x.moveTo(-R * .24, R * (.3 - part * .88)); x.lineTo(-R * .24, R * .42); x.stroke();
+  },
+};
+function drawMinis(ms, dt){
+  for (const k in MINI){
+    const P = paper(document.querySelector('[data-go=' + k + '] .mini')); if (!P) continue;
+    const [x, w, h] = P, R = Math.min(w, h) / 2, on = !!live.on[k];
+    x.globalAlpha = 1; x.translate(w / 2, h / 2);
+    x.fillStyle = css('--sky'); x.fillRect(-R, -R, 2 * R, 2 * R);
+    MINI[k](x, R, ms, dt, on);
+    if (!on){ x.globalAlpha = .62; x.fillStyle = css('--bg'); x.fillRect(-R, -R, 2 * R, 2 * R); }        // offline: faded and still
+  }
+}
+
+/* saved data: one sample jar for each sensor. A drop falls in for every new reading. */
+const jar = {level: 0, speed: 0, climate: 0};
+function drawJars(x, w, h, ms, dt){
+  const small = w < 700, shelf = h * .86, keys = Object.keys(SENSORS), most = Math.max(1, ...keys.map(k => saved[k] ? saved[k].count : 0));
+  x.fillStyle = css('--sky'); x.fillRect(0, 0, w, h);
+  wavy(x, w, h, i => h * .55 - Math.sin(i / w * 5 + .6) * h * .09 - Math.sin(i / w * 13) * h * .025, '--hill', 1);
+  x.fillStyle = css('--deck'); x.fillRect(0, shelf, w, 8); x.fillStyle = css('--bed'); x.fillRect(0, shelf + 8, w, h);
+  const jw = Math.min(small ? w * .24 : w * .115, h * .4), jh = h * .52, top = shelf - jh;
+  keys.forEach((k, n) => {
+    const cx = w * (small ? [.18, .5, .82] : [.58, .74, .9])[n], L = cx - jw / 2, color = ['--level', '--speed', '--temp'][n];
+    const want = saved[k] && saved[k].count ? .12 + .74 * saved[k].count / most : 0; jar[k] = CALM ? want : jar[k] + (want - jar[k]) * Math.min(1, dt * 2.5);
+    const y = shelf - 5 - (jh - 10) * jar[k], body = g => { x.beginPath(); x.roundRect(L + g, top + g, jw - 2 * g, jh - 2 * g, [jw * .2, jw * .2, jw * .1, jw * .1]); };
+    body(0); x.fillStyle = css('--plate'); x.globalAlpha = .22; x.fill(); x.globalAlpha = 1;
+    const every = k === 'climate' ? 2000 : 1000, f = CALM ? 0 : (ms / every + n * .3) % 1, on = live.on[k];
+    if (on && !CALM){ const dy = top - h * .2 + f * f * (y - top + h * .2), d = jw * .055; x.fillStyle = css(color); x.beginPath(); x.moveTo(cx, dy - d * 2.2); x.quadraticCurveTo(cx + d * 1.6, dy, cx, dy + d); x.quadraticCurveTo(cx - d * 1.6, dy, cx, dy - d * 2.2); x.fill(); }
+    x.save(); body(5); x.clip(); x.fillStyle = css(color); x.globalAlpha = .62; x.beginPath(); x.moveTo(L, shelf);
+    for (let i = 0; i <= jw + 3; i += 3){ const far = Math.abs(i - jw / 2) / jw; x.lineTo(L + i, y + (on && !CALM ? Math.cos(far * 26 - f * 14) * 4 * (1 - f) * (1 - far) : 0)); }        // ripple after each drop
+    x.lineTo(L + jw, shelf); x.fill(); x.restore(); x.globalAlpha = 1;
+    body(0); x.strokeStyle = css('--plate'); x.lineWidth = 2.5; x.stroke();
+    x.fillStyle = css('--plate'); x.fillRect(cx - jw * .36, top - 9, jw * .72, 10);
+    const lh = Math.max(26, h * .085), ly = shelf - jh * .42; x.beginPath(); x.roundRect(cx - jw * .4, ly, jw * .8, lh, 4); x.fill();
+    x.fillStyle = css('--ink'); x.font = Math.round(Math.min(16, jw * .17)) + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText([say('Level'), say('Speed'), say('Air')][n], cx, ly + lh / 2 + 1);
+  });
+}
+
+/* overview: the whole river */
+function drawRiver(x, w, h, ms, dt){
+  const small = w < 620;
+  x.fillStyle = css('--sky'); x.fillRect(0, 0, w, h);
+  x.fillStyle = css('--hill'); x.beginPath(); x.moveTo(0, h);                            // far bank
+  for (let i = 0; i <= w + 12; i += 12) x.lineTo(i, h * .47 - Math.sin(i / w * 5 + .6) * h * .07 - Math.sin(i / w * 13) * h * .02);
+  x.lineTo(w, h); x.fill();
+
+  const deck = Math.round(h * .07), zero = deck + 44, bed = h - 22, scale = live.scale;  // zero = the sensor, bed = the river bed
+  const yOf = cm => zero + cm / scale * (bed - zero);
+  const y = waterY(yOf, dt);
+  board(x, small ? 24 : w * .16, 40, yOf, scale, bed, 12);
+  wavy(x, w, h, i => y + wave(i, ms, 1), '--river', .86);
+  wavy(x, w, h, i => y + (h - y) * .5 + wave(i, ms, .6) * 2, '--deep', .55);
+  streaks(x, w, y + 16, bed - 12, 22, 1);
+  x.fillStyle = css('--bed'); x.beginPath(); x.moveTo(0, h);
+  for (let i = 0; i <= w + 14; i += 14) x.lineTo(i, bed + Math.sin(i / 61) * 5 + Math.sin(i / 23) * 2);
+  x.lineTo(w, h); x.fill();
+
+  x.fillStyle = css('--deck'); x.fillRect(0, deck - 8, w, 8);                            // bridge and sensor
+  const mx = small ? w * .4 : w * .5;
+  x.fillRect(mx - 2, deck, 4, 24); x.beginPath(); x.roundRect(mx - 19, deck + 23, 38, 21, 6); x.fill();
+  if (live.dist != null){
+    x.strokeStyle = css('--text'); x.lineWidth = 1.5; x.globalAlpha = .7; x.setLineDash([2, 7]); x.beginPath(); x.moveTo(mx, zero + 8); x.lineTo(mx, y - 6); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+    if (y - zero > 60){
+      const my = (zero + y) / 2; x.textAlign = 'left'; x.fillStyle = css('--text');
+      x.font = (small ? 19 : 22) + 'px ' + FONT; x.fillText(live.dist.toFixed(1) + ' cm', mx + 18, my - 8);
+      x.font = '14px "RWKhmer","Figtree",system-ui,sans-serif'; x.fillStyle = css('--muted'); x.fillText(say('down to the water'), mx + 18, my + 13);
+    }
+  }
+}
+const PICTURES = {home: drawRiver, level: drawLevel, speed: drawSpeed, climate: drawClimate, data: drawJars};
+function frame(ms){
+  const draw = PICTURES[open], c = draw && (open === 'home' ? $('scene') : document.querySelector('#view-' + open + ' [data-k=scene]'));
+  if (c && (open === 'home' || c.getBoundingClientRect().bottom > 0)){
+    const P = paper(c), dt = Math.min(.1, (ms - river.last) / 1000);
+    if (live.flowing && !CALM) river.spin += dt * Math.min(15, 2 + live.speed * 5);
+    if (live.flowing && !CALM) river.run += dt * Math.min(420, 50 + live.speed * 130);
+    if (P) draw(P[0], P[1], P[2], ms, dt);
+  }
+  if (open === 'home') drawMinis(ms, Math.min(.1, (ms - river.last) / 1000));
+  river.last = ms; requestAnimationFrame(frame);
+}
+
+/* ---------- live numbers, once a second ---------- */
+function ago(s){ const [n, u] = s < 60 ? [s, 'seconds'] : s < 5400 ? [s / 60, 'minutes'] : s < 172800 ? [s / 3600, 'hours'] : [s / 86400, 'days']; return Math.round(n) + ' ' + say(u); }
+function sentence(key, d, L){
+  if (d.age == null) return [say('Not connected yet'), true];
+  if (!d.live) return [KHMER ? 'ទិន្នន័យចុងក្រោយ ' + ago(d.age) + 'មុន' : 'Last reading ' + ago(d.age) + ' ago', true];
+  if (d.error) return [(KHMER ? 'បានភ្ជាប់ ប៉ុន្តែឧបករណ៍ចាប់សញ្ញាមានបញ្ហា៖ ' : 'Connected, but the sensor says: ') + d.error, true];
+  if (key === 'speed') return [d.value > 0 ? say('The water is flowing') : say('No flow right now'), false];
+  if (key === 'climate') return [say('Air near the water'), false];
+  const g = L.trend, height = L.config.tank_height > 0 ? (KHMER ? ' ជម្រៅទឹក ' : ' The water is ') + Math.max(0, L.config.tank_height - d.value).toFixed(1) + (KHMER ? ' cm។' : ' cm deep.') : '';
+  const up = KHMER ? ['ទឹកឡើងប្រហែល ', ' cm ក្នុងមួយម៉ោង'] : ['Rising about ', ' cm an hour'], down = KHMER ? ['ទឹកស្រកប្រហែល ', up[1]] : ['Dropping about ', up[1]];
+  return [(g.label === 'Rising' ? up[0] + g.rate + up[1] : g.label === 'Falling' ? down[0] + g.rate + down[1] : g.label === 'Stable' ? say('The water is steady') : say('Measuring')) + (height && (KHMER ? '។' : '.') + height), false];
+}
+async function readToday(){                        // today's highest and lowest, every 10 seconds
+  for (const k in SENSORS) try{
+    const t0 = todays[k] = (await getJSON('/api/device/live?device=' + k + '&after=9e12')).today, g = SENSORS[k].graphs[0];
+    sensors[k].facts(t0);
+    document.querySelector('[data-go=' + k + '] [data-k=today]').innerHTML = t0.count ? say('Today') + ' <b>' + fmt(t0.v1.min, g.dec) + TO + fmt(t0.v1.max, g.dec, g.unit) + '</b>' : say('No readings today');
+  }catch(e){}
+}
+let beating = false;
+async function beat(){
+  if (beating) return;
+  beating = true;
+  try{
+    const [L, D] = await Promise.all([getJSON('/api/latest'), getJSON('/api/devices?seconds=30')]);
+    offset = L.now - Date.now() / 1000;
+    $('unreachable').hidden = true;
+    $('alert').hidden = !L.alert;
+    if (L.alert) $('alert').textContent = KHMER ? (L.alert === 'high' ? 'ទឹកខ្ពស់។ ' : 'ទឹកទាប។ ') + 'ផ្ទៃទឹកនៅចម្ងាយ ' + L.dist.toFixed(1) + ' cm ពីឧបករណ៍ចាប់សញ្ញា។' : (L.alert === 'high' ? 'High water. ' : 'Low water. ') + 'It is ' + L.dist.toFixed(1) + ' cm from the sensor.';
+    for (const k in SENSORS){
+      const d = D.devices[k], S = SENSORS[k], [text, bad] = sentence(k, d, L);
+      for (const box of [document.querySelector('[data-go=' + k + ']'), document.querySelector('#view-' + k + ' .now')]){
+        box.classList.toggle('gone', !d.live || !!d.error);
+        box.querySelector('[data-k=v1]').textContent = d.value == null ? '--' : d.value.toFixed(S.graphs[0].dec);
+        if (S.second) box.querySelector('[data-k=v2]').textContent = d.value2 == null ? '--' : d.value2.toFixed(S.second.dec);
+        const on = (box.closest('.hero') || box).querySelector('[data-k=live]'); on.classList.toggle('off', !d.live); on.lastChild.textContent = d.live ? say('Live') : say('Offline');
+        const s = box.querySelector('[data-k=state]'); s.textContent = text; s.classList.toggle('bad', bad);
+      }
+      const tab = document.querySelector('#tabs [data-t=' + k + ']'); tab.classList.toggle('lost', !d.live); tab.title = d.live ? '' : say('Offline');
+    }
+    const lv = D.devices.level, sp = D.devices.speed, cl = D.devices.climate;
+    live.levelOn = lv.live && !lv.error; live.temp = cl.value; live.hum = cl.value2; live.on = {level: lv.live && !lv.error, speed: sp.live && !sp.error, climate: cl.live && !cl.error};
+    live.dist = lv.value; live.scale = Math.max(L.config.scale_max, lv.value ? Math.ceil((lv.value + 15) / 20) * 20 : 0);
+    live.speed = sp.value || 0; live.flowing = sp.live && !sp.error && sp.value > 0;
+  }catch(e){ $('unreachable').hidden = false; }
+  beating = false;
+}
+
+/* ---------- the buttons at the top switch the screen at once ---------- */
+function show(tab, fromAddress){
+  if (!$('view-' + tab)) tab = 'home';
+  open = tab;
+  for (const b of document.querySelectorAll('#tabs button')){
+    const on = b.dataset.t === tab;
+    $('view-' + b.dataset.t).hidden = !on; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false');
+    if (on){ const bar = $('tabs'); bar.scrollLeft = b.offsetLeft - bar.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2; }
+  }
+  if (!EMBED && !fromAddress && location.hash.slice(1) !== tab) history.pushState(null, '', '#' + tab);
+  scrollTo(0, 0);
+  if (tab === 'data') countSaved();
+  if (sensors[tab]){ sensors[tab].draw(); sensors[tab].load(); sensors[tab].days(); }
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.t));
+addEventListener('popstate', () => show(location.hash.slice(1) || 'home', true));
+addEventListener('resize', () => { if (sensors[open]) sensors[open].draw(); });
+
+/* ---------- saved data ---------- */
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fall" d="M12 4v11M7 10.500l5 5 5-5"/><path d="M4 20h16"/></svg>';
+$('files').innerHTML = Object.entries(SENSORS).map(([k, S]) => '<section data-f="' + k + '" style="--c:var(' + S.color + ')"><div class="name">' + ICON[k] + '<span>' + S.title + '</span></div><div class="num"><span data-k="n">--</span><small>' + say('readings') + '</small></div><p data-k="span"></p><a class="btn main">' + ARROW + '<span>' + say('Download CSV') + '</span></a></section>').join('');
+const oneDay = $('which').querySelector('input');
+let onlyDay = false;
+const longDay = ts => dayText(new Date(ts * 1000), true);
+function links(){                                  // "All days" or "One day" for the three download buttons
+  oneDay.hidden = !onlyDay;
+  $('which').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.all === '0') === onlyDay));
+  for (const k in SENSORS){
+    const a = document.querySelector('[data-f=' + k + '] a'), f = saved[k];
+    a.href = '#'; a.onclick = e => { e.preventDefault(); saveCSV(k, onlyDay ? oneDay.value : null); };
+    a.lastChild.textContent = onlyDay ? say('Download') + ' ' + shortDay(new Date(oneDay.value + 'T12:00') / 1000) : say('Download CSV');
+    a.classList.toggle('none', !f || !f.count || (onlyDay && (oneDay.value < isoDay(new Date(f.first * 1000)) || oneDay.value > isoDay(new Date(f.last * 1000)))));
+  }
+}
+$('which').querySelectorAll('button').forEach(b => b.onclick = () => { onlyDay = b.dataset.all === '0'; if (!oneDay.value) oneDay.value = isoDay(); links(); });
+oneDay.onchange = () => { if (!oneDay.value) oneDay.value = isoDay(); links(); };
+async function countSaved(){
+  try{
+    const j = await getJSON('/api/saved'); Object.assign(saved, j.devices);
+    let all = 0;
+    for (const k in SENSORS){
+      const f = saved[k], box = document.querySelector('[data-f=' + k + ']'); all += f.count;
+      box.querySelector('[data-k=n]').textContent = f.count.toLocaleString('en-US');
+      const a = f.count && longDay(f.first), b = f.count && (isoDay(new Date(f.last * 1000)) === isoDay() ? (KHMER ? 'ថ្ងៃនេះ' : 'today') : longDay(f.last));
+      box.querySelector('[data-k=span]').textContent = !f.count ? say('Nothing saved yet') : isoDay(new Date(f.first * 1000)) === isoDay(new Date(f.last * 1000)) ? (KHMER ? 'ទាំងអស់ពី ' : 'All from ') + b : (KHMER ? 'ពី ' : 'From ') + a + TO + b;
+    }
+    $('total').textContent = all.toLocaleString('en-US');
+    const n = Object.values(live.on).filter(Boolean).length;
+    $('saving').textContent = KHMER ? (n ? 'កំពុងទទួលទិន្នន័យពីឧបករណ៍ចាប់សញ្ញា ' + n + ' ក្នុងចំណោម 3' : 'ឥឡូវនេះគ្មានឧបករណ៍ចាប់សញ្ញាណាផ្ញើទិន្នន័យទេ') : n ? 'New readings are coming in from ' + (n === 3 ? 'all 3 sensors' : n + ' of 3 sensors') : 'No sensor is sending right now';
+    links();
+  }catch(e){}
+}
+
+/* ---------- inside index.html: tell it how high this page is ---------- */
+function toTop(){ if (EMBED) parent.postMessage({riverwatch: 'top'}, '*'); else scrollTo(0, 0); }
+if (EMBED) new ResizeObserver(() => parent.postMessage({riverwatch: 'height', height: Math.ceil(document.querySelector('.page').getBoundingClientRect().height)}, '*')).observe(document.querySelector('.page'));
+
+/* ---------- start ---------- */
+document.querySelectorAll('[data-tr]').forEach(e => e.textContent = say(e.textContent));
+show(location.hash.slice(1) || 'home', true);
+beat(); readToday(); addEventListener('firstreading', () => { beat(); readToday(); }); requestAnimationFrame(frame);
+let tickNo = 0;
+setInterval(() => {
+  tickNo++; beat(); if (tickNo % 10 === 0) readToday();
+  if (open === 'data' && tickNo % 5 === 0) countSaved();
+  const s = sensors[open];
+  if (!s) return;
+  if (s.isLive() || (tickNo % 10 === 0 && s.follows())) s.load();
+  if (tickNo % 30 === 0) s.days();
+}, 1000);
+</script>
+</body>
+</html>
